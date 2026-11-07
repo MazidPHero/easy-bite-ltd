@@ -1,6 +1,27 @@
 document.addEventListener('DOMContentLoaded',()=>{
  const body=document.body;
  const labels=body.dataset;
+
+ document.querySelectorAll('.field input[type="password"][id]').forEach(input=>{
+  const group=document.createElement('div');
+  group.className='password-control';
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.className='button outline password-toggle';
+  toggle.setAttribute('aria-controls',input.id);
+
+  function setVisibility(visible){
+   input.type=visible?'text':'password';
+   toggle.textContent=visible?labels.hidePassword:labels.showPassword;
+  }
+  setVisibility(false);
+  toggle.addEventListener('click',()=>setVisibility(input.type==='password'));
+  input.form?.addEventListener('submit',()=>setVisibility(false));
+  window.addEventListener('pageshow',()=>setVisibility(false));
+  input.before(group);
+  group.append(input,toggle);
+ });
+
  const menuToggle=document.querySelector('[data-menu-toggle]');
  if(menuToggle){
   const navigation=document.getElementById(menuToggle.getAttribute('aria-controls'));

@@ -234,6 +234,9 @@
   input::placeholder, textarea::placeholder { color: #657e72; opacity: 1; }
   input:focus, select:focus, textarea:focus { outline-color: #218260; border-color: #218260; }
   .field .help { font-size: 12px; }
+  .password-control { display: flex; align-items: stretch; gap: 7px; }
+  .password-control input { min-width: 0; flex: 1 1 0; }
+  .password-control .password-toggle { min-height: 44px; flex: none; padding-inline: 10px; }
   .item-row { background: #f4faf6; border-color: #d4e5d9; }
   .item-row .field label { font-size: 12px; }
   .item-row .delete-field { flex: 0 0 56px; }

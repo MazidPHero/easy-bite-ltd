@@ -2490,3 +2490,9 @@ msgstr "Skip to main content"
 
 msgid "মেনু বন্ধ করুন"
 msgstr "Close menu"
+
+msgid "পাসওয়ার্ড দেখান"
+msgstr "Show password"
+
+msgid "পাসওয়ার্ড লুকান"
+msgstr "Hide password"
