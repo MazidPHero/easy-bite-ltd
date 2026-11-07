@@ -110,14 +110,24 @@ def health(request):
 @access()
 def dashboard(request):
     start,end=period(request);chartstart=min(start,end-timedelta(days=13))
+    today = timezone.localdate()
+    presets = [
+        ('today', _('আজ'), today),
+        ('seven', _('৭ দিন'), today - timedelta(days=6)),
+        ('fifteen', _('১৫ দিন'), today - timedelta(days=14)),
+        ('month', _('এই মাস'), today.replace(day=1)),
+    ]
+    matching_presets = [key for key, _, preset_start in presets if (start, end) == (preset_start, today)]
+    requested_preset = request.GET.get('preset')
+    selected_preset = requested_preset if requested_preset in matching_presets else next(iter(matching_presets), None)
     stats=summary(start,end);balance=balances(end)
     low=Inventory.objects.filter(product__active=True,quantity__lte=F('product__low_stock')).select_related('product')[:5]
-    expiry=StockLot.objects.filter(remaining__gt=0,expiry__lte=timezone.localdate()+timedelta(days=30)).select_related('product')[:5]
+    expiry=StockLot.objects.filter(remaining__gt=0,expiry__lte=today+timedelta(days=30)).select_related('product')[:5]
     orders=Order.objects.prefetch_related('items','payments','returns__items')[:6]
     best=OrderLine.objects.filter(order__delivered_on__range=(start,end)).values('name').annotate(sales=Sum('net'),units=Sum('quantity')).order_by('-sales')[:5]
     recentjobs=JobRun.objects.first()
     revision=Audit.objects.order_by('-id').values_list('id',flat=True).first() or 0
-    context={'active':'dashboard','title':_('ব্যবসার আজকের চিত্র'),'subtitle':_('প্রতিটি অর্ডার থেকে পুরো ব্যবসার হিসাব—এক জায়গায়।'),'start':start,'end':end,'stats':stats,'balance':balance,'chart':daily_chart(chartstart,end),'low':low,'expiry':expiry,'recent_orders':orders,'best':best,'last_job':recentjobs,'last_backup':Backup.objects.first(),'today':timezone.localdate(),'month_start':timezone.localdate().replace(day=1),'seven':timezone.localdate()-timedelta(days=6),'fifteen':timezone.localdate()-timedelta(days=14),'needs_setup':not Inventory.objects.filter(quantity__gt=0).exists()}
+    context={'active':'dashboard','title':_('ব্যবসার আজকের চিত্র'),'subtitle':_('প্রতিটি অর্ডার থেকে পুরো ব্যবসার হিসাব—এক জায়গায়।'),'start':start,'end':end,'stats':stats,'balance':balance,'chart':daily_chart(chartstart,end),'low':low,'expiry':expiry,'recent_orders':orders,'best':best,'last_job':recentjobs,'last_backup':Backup.objects.first(),'today':today,'presets':presets,'selected_preset':selected_preset,'needs_setup':not Inventory.objects.filter(quantity__gt=0).exists()}
     context['revision']=revision
     if request.GET.get('format')=='json': return JsonResponse({'stats':{k:str(v) if isinstance(v,Decimal) else v for k,v in stats.items()},'chart':context['chart'],'revision':revision})
     return render(request,'dashboard.html',context)
@@ -333,17 +343,25 @@ def bill_pay(request,kind,pk):
 @access()
 def expense_list(request,kind='other'):
     start,end=period(request,'month');q=request.GET.get('q','')
-    qs=Expense.objects.filter(kind=kind,date__range=(start,end)).select_related('campaign','account').order_by('-date','-id')
-    if q: qs=qs.filter(description__icontains=q)
-    page=Paginator(qs,30).get_page(request.GET.get('page'))
-    totals=qs.aggregate(amount=Sum('amount'),fee=Sum('fee'),paid=Sum('paid'))
-    reversals=Expense.objects.filter(kind=kind,reversed_on__range=(start,end)).aggregate(amount=Sum('amount'),fee=Sum('fee'))
-    amounts={k:v or ZERO for k,v in totals.items()}
-    amounts['amount']-=reversals['amount'] or ZERO;amounts['fee']-=reversals['fee'] or ZERO
-    ledger_totals=account_totals(start,end);codes=['5100'] if kind=='ads' else ['5110','5120','5130','5190','5200']
-    amounts['total']=sum((ledger_totals.get(code,(ZERO,ZERO))[0]-ledger_totals.get(code,(ZERO,ZERO))[1] for code in codes),ZERO)
-    amounts['amount']=amounts['total']-amounts['fee']
-    amounts['due']=sum((e.due for e in qs),ZERO)
+    period_expenses = Expense.objects.filter(kind=kind, date__range=(start, end))
+    entries = period_expenses.select_related('campaign', 'account').order_by('-date', '-id')
+    if q:
+        entries = entries.filter(description__icontains=q)
+    page = Paginator(entries, 30).get_page(request.GET.get('page'))
+
+    totals = period_expenses.aggregate(fee=Sum('fee'), paid=Sum('paid'))
+    reversed_fee = Expense.objects.filter(kind=kind, reversed_on__range=(start, end)).aggregate(fee=Sum('fee'))['fee']
+    fee = (totals['fee'] or ZERO) - (reversed_fee or ZERO)
+    ledger_totals = account_totals(start, end)
+    codes = ['5100'] if kind == 'ads' else ['5110', '5120', '5130', '5190', '5200']
+    total = sum((debit - credit for debit, credit in (ledger_totals.get(code, (ZERO, ZERO)) for code in codes)), ZERO)
+    amounts = {
+        'total': total,
+        'amount': total - fee,
+        'fee': fee,
+        'paid': totals['paid'] or ZERO,
+        'due': sum((expense.due for expense in period_expenses), ZERO),
+    }
     campaign_rows=[]
     if kind=='ads':
         for c in Campaign.objects.prefetch_related('expenses'):

@@ -123,7 +123,7 @@ class InputForm(BaseForm):
 
 class OrderForm(DatedForm):
     customer=forms.CharField(label=_('কাস্টমারের নাম'),max_length=150)
-    phone=forms.CharField(label=_('ফোন'),max_length=40)
+    phone = forms.CharField(label=_('ফোন'), max_length=40, widget=forms.TextInput(attrs={'type': 'tel', 'autocomplete': 'tel'}))
     address=forms.CharField(label=_('ডেলিভারি ঠিকানা'),widget=forms.Textarea(attrs={'rows':2}))
     courier=forms.CharField(label=_('কুরিয়ারের নাম'),max_length=100,required=False)
     cod=forms.BooleanField(label=_('কুরিয়ার টাকা সংগ্রহ করবে (COD)'),required=False,initial=True)
@@ -139,7 +139,10 @@ class OrderForm(DatedForm):
 class OrderItemForm(BaseForm):
     product=forms.ModelChoiceField(label=_('পণ্য'),queryset=Product.objects.filter(active=True,kind='finished'))
     quantity=forms.DecimalField(label=_('পরিমাণ'),initial=1,min_value=Decimal('.001'),decimal_places=3,max_digits=14)
-    price=forms.DecimalField(label=_('ইউনিট বিক্রয়দর (৳)'),min_value=0,decimal_places=2,max_digits=16)
+    price = forms.DecimalField(
+        label=_('ইউনিট বিক্রয়দর (৳)'), min_value=0, decimal_places=2, max_digits=16,
+        widget=forms.TextInput(attrs={'inputmode': 'decimal'}),
+    )
     discount=forms.DecimalField(label=_('এই আইটেমে মোট ছাড় (৳)'),initial=0,min_value=0)
     gift=forms.BooleanField(label=_('ফ্রি গিফট'),required=False)
 

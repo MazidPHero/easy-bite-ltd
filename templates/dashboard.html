@@ -1,8 +1,24 @@
 {% extends 'base.html' %}{% load i18n %}{% load bite %}
-{% block heading_actions %}{% if user_role != 'viewer' %}<a class="button primary" href="{% url 'order_new' %}">{% translate '＋ নতুন অর্ডার' %}</a>{% endif %}{% endblock %}
+{% block heading_actions %}
+{% if user_role != 'viewer' %}
+<div class="quick-actions button-group">
+  <a class="button primary" href="{% url 'order_new' %}">{% translate '＋ নতুন অর্ডার' %}</a>
+  <a class="button outline" href="{% url 'product_new' %}">{% translate 'নতুন পণ্য' %}</a>
+  <a class="button outline" href="{% url 'purchase_new' %}">{% translate 'নতুন ক্রয়' %}</a>
+  <a class="button outline" href="{% url 'expense_new' kind='other' %}">{% translate 'নতুন পরিচালন খরচ' %}</a>
+</div>
+{% endif %}
+{% endblock %}
 {% block content %}
 {% if needs_setup %}<div class="onboarding-strip"><span class="round-icon">↗</span><div><strong>{% translate 'প্রথম দিনের প্রস্তুতি সম্পন্ন করুন' %}</strong><p>{% translate 'পণ্যের বর্তমান দাম, প্রকৃত কস্টসহ স্টক এবং শুরুর টাকা যোগ করুন।' %}</p></div><a class="button outline" href="{% url 'products' %}">{% translate 'পণ্য সেটআপ' %}</a>{% if has_full_access %}<a class="button outline" href="{% url 'opening' %}">{% translate 'শুরুর স্টক' %}</a><a class="button outline" href="{% url 'cash_new' %}">{% translate 'শুরুর টাকা' %}</a>{% endif %}</div>{% endif %}
-<div class="section-toolbar"><div class="period-tabs"><a class="{% if start == today %}chosen{% endif %}" href="?start={{ today|date:'Y-m-d' }}&end={{ today|date:'Y-m-d' }}">{% translate 'আজ' %}</a><a href="?start={{ seven|date:'Y-m-d' }}&end={{ today|date:'Y-m-d' }}">{% translate '৭ দিন' %}</a><a href="?start={{ fifteen|date:'Y-m-d' }}&end={{ today|date:'Y-m-d' }}">{% translate '১৫ দিন' %}</a><a href="?start={{ month_start|date:'Y-m-d' }}&end={{ today|date:'Y-m-d' }}">{% translate 'এই মাস' %}</a></div>{% include 'partials/range.html' %}</div>
+<div class="section-toolbar">
+  <div class="period-tabs">
+    {% for key, label, preset_start in presets %}
+    <a href="?start={{ preset_start|date:'Y-m-d' }}&amp;end={{ today|date:'Y-m-d' }}&amp;preset={{ key }}"{% if selected_preset == key %} class="chosen" aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </div>
+  {% include 'partials/range.html' %}
+</div>
 <div class="kpi-grid"><article class="kpi green"><div class="kpi-label">{% translate 'নেট বিক্রি' %} <svg><use href="#i-profit"/></svg></div><strong data-stat="sales">{{ stats.sales|taka }}</strong><small>{% translate 'ডেলিভারিসহ · ডেলিভার্ড বিক্রি থেকে' %}</small></article><article class="kpi"><div class="kpi-label">{% translate 'নিট লাভ' %} <span class="tiny-dot green-dot"></span></div><strong class="{% if stats.net_profit < 0 %}negative{% endif %}" data-stat="net_profit">{{ stats.net_profit|taka }}</strong><small>{% translate 'Ads ও সব স্বীকৃত খরচ বাদে' %}</small></article><article class="kpi"><div class="kpi-label">{% translate 'মোট খরচ' %} <svg><use href="#i-expenses"/></svg></div><strong data-stat="costs">{{ stats.costs|taka }}</strong><small>{% translate 'বিক্রির কস্ট ও পরিচালন খরচসহ' %}</small></article><article class="kpi"><div class="kpi-label">{% translate 'নতুন অর্ডার' %} <svg><use href="#i-orders"/></svg></div><strong data-stat="order_count">{{ stats.order_count }}</strong><small>{{ stats.delivered }} {% translate 'ডেলিভার্ড ·' %} {{ stats.pending }} {% translate 'অপেক্ষমাণ' %}</small></article></div>
 <div class="dashboard-main"><section class="panel chart-panel"><div class="panel-heading"><div><h2>{% translate 'বিক্রি ও লাভের গতিপথ' %}</h2><p>{% translate 'দিন অনুযায়ী ব্যবসার চিত্র' %}</p></div><span class="live-label"><i></i> {% translate 'প্রতি মিনিটে হালনাগাদ' %}</span></div><div class="chart-box"><canvas id="salesChart" aria-label="{% translate 'দৈনিক বিক্রি ও লাভের চার্ট' %}" role="img"></canvas></div><div class="chart-caption"><span><i class="legend-dot green-dot"></i> {% translate 'নেট বিক্রি' %}</span><span><i class="legend-dot orange-dot"></i> {% translate 'নিট লাভ' %}</span><span class="muted" id="last-updated">{% translate 'সর্বশেষ:' %} {% now 'H:i' %}</span></div></section>
 <section class="panel money-panel"><div class="panel-heading"><div><h2>{% translate 'টাকার অবস্থান' %}</h2><p>{{ end|date:'j M Y' }} {% translate 'পর্যন্ত' %}</p></div><svg><use href="#i-accounts"/></svg></div><div class="money-total"><small>Cash · bKash · Nagad · Bank</small><strong>{{ balance.cash|taka }}</strong></div><div class="money-row"><span><i class="mini-icon incoming">↙</i> {% translate 'মোট পাওনা' %}</span><strong>{{ balance.receivables|taka }}</strong></div><div class="money-row"><span><i class="mini-icon outgoing">↗</i> {% translate 'মোট দেনা' %}</span><strong>{{ balance.payables|taka }}</strong></div><a class="text-link" href="{% url 'accounts' %}">{% translate 'সম্পূর্ণ হিসাব দেখুন ↗' %}</a></section></div>

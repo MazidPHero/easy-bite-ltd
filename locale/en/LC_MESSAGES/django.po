@@ -2481,3 +2481,12 @@ msgstr "The Easy Bite server did not start. Run Start.bat."
 
 msgid "Easy Bite সার্ভার পুনরায় চালু হচ্ছে"
 msgstr "Restarting the Easy Bite server"
+
+msgid "আরও কলাম দেখতে পাশে সরান"
+msgstr "Scroll sideways to see more columns"
+
+msgid "মূল বিষয়ে যান"
+msgstr "Skip to main content"
+
+msgid "মেনু বন্ধ করুন"
+msgstr "Close menu"
