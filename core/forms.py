@@ -15,7 +15,8 @@ class Styled:
     def style(self):
         for field in self.fields.values():
             field.widget.attrs.setdefault('class','input')
-            if isinstance(field,forms.DecimalField): field.widget.attrs.setdefault('step','0.01')
+            if isinstance(field, forms.DecimalField) and isinstance(field.widget, forms.NumberInput):
+                field.widget.attrs.setdefault('step', '0.01')
 
 class BaseForm(Styled,forms.Form):
     def __init__(self,*args,**kwargs): super().__init__(*args,**kwargs);self.style()
@@ -42,6 +43,10 @@ def cash_field(label=_('পেমেন্টের মাধ্যম')):
 class ProductForm(ModelForm):
     class Meta:
         model=Product;fields=['sku','name','kind','unit','pack_size','selling_price','photo','low_stock','active','notes']
+        widgets = {
+            'selling_price': forms.TextInput(attrs={'inputmode': 'decimal', 'placeholder': '230.25'}),
+        }
+
     def clean(self):
         data=super().clean()
         if data.get('active') and data.get('kind')=='finished' and data.get('selling_price') is None: self.add_error('selling_price',_('পণ্য চালু করতে বিক্রয়দর দিন।'))
