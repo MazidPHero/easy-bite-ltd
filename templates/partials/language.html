@@ -1,0 +1,6 @@
+<form class="language-switch" action="{% url 'set_language' %}" method="post" aria-label="ভাষা / Language">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" lang="bn" name="language" value="bn" aria-pressed="{% if request.LANGUAGE_CODE == 'bn' %}true{% else %}false{% endif %}">বাংলা</button>
+  <button type="submit" lang="en" name="language" value="en" aria-pressed="{% if request.LANGUAGE_CODE == 'en' %}true{% else %}false{% endif %}">English</button>
+</form>

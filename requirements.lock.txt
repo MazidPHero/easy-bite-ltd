@@ -1,0 +1,11 @@
+asgiref==3.13.0
+Django==5.2.19
+et_xmlfile==2.0.0
+openpyxl==3.1.5
+pillow==13.0.0
+psycopg==3.3.8
+psycopg-binary==3.3.8
+python-dotenv==1.2.4
+sqlparse==0.6.1
+tzdata==2026.6
+waitress==3.0.2

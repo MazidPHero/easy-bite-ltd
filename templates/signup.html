@@ -1,0 +1,21 @@
+{% extends 'login.html' %}
+{% load i18n %}
+
+{% block auth_card %}
+<h1>{% translate 'অ্যাকাউন্ট খুলুন' %}</h1>
+<p class="muted">{% translate 'নিজের অ্যাকাউন্ট খুলুন। Owner অনুমোদন দিলে স্টোর Admin হিসেবে লগইন করতে পারবেন।' %}</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+  <div class="field">
+    {{ field.label_tag }}
+    {{ field }}
+    {{ field.errors }}
+    {% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  <button type="submit" class="button primary wide">{% translate 'অ্যাকাউন্ট খুলুন' %} <span>↗</span></button>
+</form>
+<p class="small muted">{% translate 'আগেই অ্যাকাউন্ট আছে?' %} <a class="text-link" href="{% url 'login' %}">{% translate 'লগইন করুন' %} ↗</a></p>
+{% endblock auth_card %}

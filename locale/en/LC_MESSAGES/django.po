@@ -1,0 +1,2483 @@
+msgid ""
+msgstr "Project-Id-Version: Esay Bite Ltd\nLanguage: en\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%(name)s-এর সঙ্গে থাকার জন্য ধন্যবাদ।"
+msgstr "Thank you for choosing %(name)s."
+
+msgid "Ads ও সব স্বীকৃত খরচ বাদে"
+msgstr "After ads and all recognized expenses"
+
+msgid "Ads ও সাধারণ পরিচালন খরচ ব্যবসার নিট লাভে আলাদাভাবে বাদ যাবে।"
+msgstr "Advertising and general operating expenses are deducted separately from business profit."
+
+msgid "Ads ক্যাম্পেইন"
+msgstr "Ad campaign"
+
+msgid "Ads খরচ"
+msgstr "Ad spend"
+
+msgid "Ads, নতুন স্টক বা যন্ত্রের জন্য টাকা বরাদ্দ করুন।"
+msgstr "Allocate money for ads, new stock, or equipment."
+
+msgid "COD ফি"
+msgstr "COD fee"
+
+msgid "COD ফি (৳)"
+msgstr "COD fee (৳)"
+
+msgid "Cash, bKash, Nagad ও Bank"
+msgstr "Cash, bKash, Nagad, and Bank"
+
+msgid "Esay Bite সার্ভার চালু হয়নি। Start.bat চালিয়ে দেখুন।"
+msgstr "The Esay Bite server did not start. Run Start.bat."
+
+msgid "Esay Bite সার্ভার পুনরায় চালু হচ্ছে"
+msgstr "Restarting the Esay Bite server"
+
+msgid "Excel তৈরি ও ডাউনলোড ↓"
+msgstr "Create and download Excel ↓"
+
+msgid "Facebook-এর রেফারেন্স পণ্যগুলো বর্তমান দাম ও কস্ট নিশ্চিত করার অপেক্ষায়।"
+msgstr "The reference products from Facebook are awaiting confirmation of current prices and costs."
+
+msgid "Owner অ্যাকাউন্ট তৈরি করুন"
+msgstr "Create an Owner account"
+
+msgid "Owner ইউজারনেম"
+msgstr "Owner username"
+
+msgid "Owner সংশোধনী জার্নাল"
+msgstr "Owner adjusting journal"
+
+msgid "Owner সেটআপ সম্পূর্ণ। প্রথমে পণ্যের দাম, শুরুর স্টক ও নগদ সেট করুন।"
+msgstr "Owner setup is complete. Set product prices, opening stock, and opening cash."
+
+msgid "Tailscale HTTPS সেটআপ অসম্পূর্ণ। Setup-Remote আবার চালান।"
+msgstr "Tailscale HTTPS setup is incomplete. Run Setup-Remote again."
+
+msgid "Tailscale HTTPS সেটআপ চলছে"
+msgstr "Configuring Tailscale HTTPS"
+
+msgid "Tailscale HTTPS সেটআপের অপেক্ষার সময় শেষ। Setup-Remote আবার চালান।"
+msgstr "Tailscale HTTPS setup timed out. Run Setup-Remote again."
+
+msgid "Tailscale ইনস্টল বাকি"
+msgstr "Tailscale installation pending"
+
+msgid "Tailscale লগইন বাকি"
+msgstr "Tailscale sign-in pending"
+
+msgid "Tailscale-এ HTTPS অনুমোদন বাকি"
+msgstr "Tailscale HTTPS approval pending"
+
+msgid "Trial Balance ও হিসাবের খাত"
+msgstr "Trial balance and chart of accounts"
+
+msgid "{} · {} · বাকি ৳{}"
+msgstr "{} · {} · ৳{} outstanding"
+
+msgid "{}: কস্ট অনির্ধারিত।"
+msgstr "{}: Unit cost is unknown."
+
+msgid "{}: পণ্যটি চালু করুন।"
+msgstr "{}: Activate this product first."
+
+msgid "{}: পর্যাপ্ত ব্যবহারযোগ্য স্টক নেই।"
+msgstr "{}: Insufficient available stock."
+
+msgid "{}: পর্যাপ্ত স্টক নেই।"
+msgstr "{}: Insufficient stock."
+
+msgid "{}: প্রকৃত কস্টসহ স্টক দিন।"
+msgstr "{}: Enter stock with its actual cost."
+
+msgid "{}: মেয়াদ থাকা পর্যাপ্ত স্টক নেই।"
+msgstr "{}: Insufficient unexpired stock."
+
+msgid "{}: স্টকের লেনদেন তারিখের ক্রমে দিন। সর্বশেষ স্টক পরিবর্তন {}।"
+msgstr "{}: Record stock transactions in date order. Latest stock change: {}."
+
+msgid "· এখানে দেখানো তথ্য মূল ব্যবসার হিসাব নয়।"
+msgstr "· The figures shown here are sample data."
+
+msgid "· ডেলিভারি:"
+msgstr "· Delivered:"
+
+msgid "· তৈরি:"
+msgstr "· Output:"
+
+msgid "· নিজের ব্যবসার স্পষ্ট হিসাব"
+msgstr "· Business accounts"
+
+msgid "· পছন্দযোগ্য"
+msgstr "· Optional"
+
+msgid "· ফ্রি গিফট"
+msgstr "· Free gift"
+
+msgid "· বিনিময় হার:"
+msgstr "· Exchange rate:"
+
+msgid "অজানা অবস্থা।"
+msgstr "Unknown status."
+
+msgid "অজানা বিল।"
+msgstr "Unknown bill."
+
+msgid "অটো কাজের অবস্থা"
+msgstr "Scheduled job status"
+
+msgid "অতিরিক্ত ফি (৳)"
+msgstr "Additional fee (৳)"
+
+msgid "অতিরিক্ত রিটার্ন কুরিয়ার (৳)"
+msgstr "Additional return courier cost (৳)"
+
+msgid "অনির্ধারিত"
+msgstr "Unknown"
+
+msgid "অনুমতি"
+msgstr "Permission"
+
+msgid "অন্তত একটি চার্জযোগ্য পণ্য দিন।"
+msgstr "Add at least one chargeable product."
+
+msgid "অন্য অ্যাডমিন অর্ডার পরিবর্তন করেছেন। পাতা রিফ্রেশ করুন।"
+msgstr "Another admin changed this order. Refresh the page."
+
+msgid "অন্য উৎপাদন খরচ (৳)"
+msgstr "Other production costs (৳)"
+
+msgid "অন্যান্য"
+msgstr "Other"
+
+msgid "অন্যান্য খরচ"
+msgstr "Other Expenses"
+
+msgid "অপেক্ষমাণ"
+msgstr "pending"
+
+msgid "অফারে কত সুবিধা দেওয়া হলো"
+msgstr "Value of the offer"
+
+msgid "অবদান"
+msgstr "Contribution"
+
+msgid "অবশিষ্ট"
+msgstr "Remaining"
+
+msgid "অবস্থা"
+msgstr "Status"
+
+msgid "অবৈধ ব্যাকআপের পথ।"
+msgstr "Invalid backup path."
+
+msgid "অবৈধ হিসাব এন্ট্রি।"
+msgstr "Invalid journal entry."
+
+msgid "অব্যবহৃত পণ্য মুছে ফেলা হয়েছে।"
+msgstr "Unused product deleted."
+
+msgid "অব্যবহৃত পণ্যটি মুছে ফেলবেন?"
+msgstr "Delete this unused product?"
+
+msgid "অর্জিত লাভ, হাতে টাকা, বরাদ্দ ও বাস্তব ব্যবহার আলাদা রাখুন।"
+msgstr "Track earned profit, cash on hand, allocations, and actual spending separately."
+
+msgid "অর্ডার"
+msgstr "Order"
+
+msgid "অর্ডার / গ্রাহক"
+msgstr "Order / customer"
+
+msgid "অর্ডার খসড়া হিসেবে সংরক্ষিত। কনফার্ম করলে স্টক রিজার্ভ হবে।"
+msgstr "Order saved as a draft. Confirm it to reserve stock."
+
+msgid "অর্ডার ডিসকাউন্ট বিক্রয়মূল্যের চেয়ে বেশি।"
+msgstr "The order discount exceeds the selling price."
+
+msgid "অর্ডার, খরচ ও লাভ দেখা শুরু করুন"
+msgstr "Start tracking orders, expenses, and profit"
+
+msgid "অর্ডার, স্টক, Ads এবং লাভের সম্পূর্ণ চিত্র।"
+msgstr "A complete view of orders, stock, ads, and profit."
+
+msgid "অর্ডারে অন্তত একটি আইটেম যোগ করুন।"
+msgstr "Add at least one item to the order."
+
+msgid "অর্ডারে ফিরুন"
+msgstr "Back to order"
+
+msgid "অর্ডারের অতিরিক্ত ডিসকাউন্ট (৳)"
+msgstr "Additional order discount (৳)"
+
+msgid "অর্ডারের অবদান"
+msgstr "Order contribution"
+
+msgid "অর্ডারের অবস্থা হালনাগাদ হয়েছে।"
+msgstr "Order status updated."
+
+msgid "অর্ডারের আইটেম"
+msgstr "Order items"
+
+msgid "অর্ডারের কস্ট, জমা ও অবদান একসঙ্গে"
+msgstr "Order costs, payments, and contribution"
+
+msgid "অর্ডারের খরচ ও অবদান"
+msgstr "Order costs and contribution"
+
+msgid "অর্ডারের জন্য চালু"
+msgstr "Available for orders"
+
+msgid "অর্ডারের তালিকা ↗"
+msgstr "Order list ↗"
+
+msgid "অর্ডারের পরবর্তী কাজ"
+msgstr "Next order action"
+
+msgid "অর্ডারের ফেরত"
+msgstr "Order returns"
+
+msgid "অর্ডারের ফেরত নিতে সংশ্লিষ্ট অর্ডার খুলে “আংশিক / সম্পূর্ণ ফেরত” ব্যবহার করুন।"
+msgstr "To receive a return, open the order and select “Partial or full return.”"
+
+msgid "অর্ডারের বাকি টাকার চেয়ে বেশি জমা হচ্ছে।"
+msgstr "The payment exceeds the amount due."
+
+msgid "অর্ডারের মোট"
+msgstr "Order total"
+
+msgid "অসমর্থিত ব্যাকআপ ফরম্যাট।"
+msgstr "Unsupported backup format."
+
+msgid "অস্বাভাবিক ক্ষতি"
+msgstr "Abnormal loss"
+
+msgid "অস্বাভাবিক ক্ষতি মোট কস্টের চেয়ে কম হতে হবে।"
+msgstr "Abnormal loss must be less than total cost."
+
+msgid "অস্বাভাবিক ক্ষতির কস্ট (৳)"
+msgstr "Abnormal loss cost (৳)"
+
+msgid "অ্যাকাউন্ট প্রয়োজন হলে প্রতিষ্ঠানের Owner-এর সঙ্গে যোগাযোগ করুন।"
+msgstr "Contact your company Owner if you need an account."
+
+msgid "আংশিক / সম্পূর্ণ ফেরত"
+msgstr "Partial or full return"
+
+msgid "আংশিক ফেরত"
+msgstr "Partially returned"
+
+msgid "আইটেম যোগ করুন"
+msgstr "Add item"
+
+msgid "আইটেম লাভ"
+msgstr "Item profit"
+
+msgid "আইটেমের পরিমাণ, দাম বা ডিসকাউন্ট সঠিক নয়।"
+msgstr "Enter a valid quantity, price, and discount."
+
+msgid "আউটপুট ব্যাচ"
+msgstr "Output batch"
+
+msgid "আগে অর্ডার কনফার্ম করুন।"
+msgstr "Confirm the order first."
+
+msgid "আগে অর্ডার পাঠানো হিসেবে দিন।"
+msgstr "Mark the order as shipped first."
+
+msgid "আগে স্বীকৃত কুরিয়ার বিলের দেনা কমবে; নতুন খরচ হবে না।"
+msgstr "This payment reduces the existing courier payable."
+
+msgid "আগের পাওনা ও দেনা"
+msgstr "Opening receivables and payables"
+
+msgid "আজ"
+msgstr "Today"
+
+msgid "আপনার E: ড্রাইভে ব্যক্তিগত হিসাবের কর্মক্ষেত্র।"
+msgstr "Your private accounting workspace is stored on the E: drive."
+
+msgid "আপনার কর্মক্ষেত্র"
+msgstr "Your workspace"
+
+msgid "আপনার কর্মক্ষেত্র তৈরি করুন"
+msgstr "Create your workspace"
+
+msgid "আপনার কুরিয়ার খরচ"
+msgstr "Actual courier cost"
+
+msgid "আপনার নিজস্ব ইউজারনেম ও পাসওয়ার্ড দিন।"
+msgstr "Enter your username and password."
+
+msgid "আপনার পরিবর্তন করার অনুমতি নেই।"
+msgstr "You do not have permission to make changes."
+
+msgid "আপনার প্রকৃত কুরিয়ার খরচ (খালি = অসম্পূর্ণ)"
+msgstr "Actual courier cost (leave blank if unknown)"
+
+msgid "আপনার ব্যক্তিগত কর্মক্ষেত্র"
+msgstr "Your private workspace"
+
+msgid "আপনার ব্যবসা, আপনার নিয়ন্ত্রণ"
+msgstr "Your business, under your control"
+
+msgid "আপনার হাতে।"
+msgstr "in your hands."
+
+msgid "আপনার হিসাবে প্রবেশ করুন"
+msgstr "Sign in to your account"
+
+msgid "আমদানি/অন্যান্য সরাসরি খরচ (৳)"
+msgstr "Import and other direct costs (৳)"
+
+msgid "আরেকটি রিস্টোর চলছে।"
+msgstr "Another restore is in progress."
+
+msgid "আর্থিক খরচ হিসেবে গণনা হয় না"
+msgstr "Budgeted amount"
+
+msgid "আয়"
+msgstr "Income"
+
+msgid "ইউজারনেম"
+msgstr "Username"
+
+msgid "ইউনিট"
+msgstr "units"
+
+msgid "ইউনিট কস্ট"
+msgstr "Unit cost"
+
+msgid "ইউনিট ক্রয়দর (ক্রয়ের মুদ্রা)"
+msgstr "Unit purchase price in invoice currency"
+
+msgid "ইউনিট বিক্রয়দর (৳)"
+msgstr "Unit selling price (৳)"
+
+msgid "ইনভয়েস প্রিন্ট"
+msgstr "Print invoice"
+
+msgid "ইনভয়েস/রেফারেন্স"
+msgstr "Invoice / reference"
+
+msgid "ইনভয়েসের দর"
+msgstr "Invoice rate"
+
+msgid "উদ্দেশ্য"
+msgstr "Purpose"
+
+msgid "উপকরণ"
+msgstr "Material"
+
+msgid "উপকরণ যোগ করুন"
+msgstr "Add material"
+
+msgid "উৎপাদন ও ব্যবহৃত উপকরণের পরিমাণ দিন।"
+msgstr "Enter the output quantity and quantities of materials used."
+
+msgid "উৎপাদন ও স্টক"
+msgstr "Production & Stock"
+
+msgid "উৎপাদন খরচ এখন পরিশোধ (৳)"
+msgstr "Pay production costs now (৳)"
+
+msgid "উৎপাদন বা রিপ্যাক করলে এখানে দেখা যাবে।"
+msgstr "Production and repacking entries will appear here."
+
+msgid "উৎপাদনের কস্ট"
+msgstr "Production cost"
+
+msgid "উৎপাদনের কস্ট ও স্টক সংরক্ষিত হয়েছে।"
+msgstr "Production cost and stock saved."
+
+msgid "উৎপাদনের বিদ্যুৎ (৳)"
+msgstr "Production electricity (৳)"
+
+msgid "উৎস"
+msgstr "Source"
+
+msgid "এই অঙ্কগুলো ওপরের লাভের হিসাবে ইতিমধ্যে ধরা আছে। আবার খরচ হিসেবে বাদ যায় না।"
+msgstr "The profit calculation above already includes these amounts."
+
+msgid "এই অর্ডারে আর অবস্থা পরিবর্তনের কাজ নেই।"
+msgstr "No further status changes are available for this order."
+
+msgid "এই অর্ডারে ফেরত গ্রহণ করা যাবে না।"
+msgstr "This order cannot accept a return."
+
+msgid "এই আইটেমে মোট ছাড় (৳)"
+msgstr "Total discount on this item (৳)"
+
+msgid "এই এন্ট্রির সংশোধন"
+msgstr "Correct this entry"
+
+msgid "এই কর্মক্ষেত্র"
+msgstr "This workspace"
+
+msgid "এই কাজটি শুধু Owner করতে পারবেন।"
+msgstr "Only the Owner can do this."
+
+msgid "এই কাজের অনুমতি আপনার নেই।"
+msgstr "You do not have permission to do this."
+
+msgid "এই খাতের শুরুর ব্যালেন্স এখানে দেওয়া যাবে না।"
+msgstr "Use the relevant form to enter an opening balance for this account."
+
+msgid "এই বাজেট বন্ধ।"
+msgstr "This budget is closed."
+
+msgid "এই মাস"
+msgstr "This month"
+
+msgid "এই শুরুর ব্যালেন্সে জমা/পরিশোধ করা যাবে না।"
+msgstr "This opening balance cannot be settled."
+
+msgid "এই সময়ের কোনো লেনদেন নেই।"
+msgstr "No transactions in this period."
+
+msgid "এই সময়ের খরচ এখনো নেই"
+msgstr "No expenses in this period"
+
+msgid "এই সময়ের বিলগুলোর জন্য"
+msgstr "For bills in this period"
+
+msgid "এই সময়ের হিসাব বন্ধ। Owner কারণ দিয়ে সময়টি খুলতে পারবেন।"
+msgstr "This period is closed. The Owner can reopen it with a reason."
+
+msgid "একই পণ্য ইনপুট ও আউটপুট হতে পারে না।"
+msgstr "Use different products for input and output."
+
+msgid "একই ফেরত আইটেম দুবার দেওয়া হয়েছে।"
+msgstr "The same return item was entered twice."
+
+msgid "একক"
+msgstr "Unit"
+
+msgid "একক / অতিরিক্ত পণ্য"
+msgstr "Single products / extras"
+
+msgid "একটি পণ্য পাওয়া যায়নি।"
+msgstr "A product could not be found."
+
+msgid "একটি ব্যক্তিগত কর্মক্ষেত্রে।"
+msgstr "All in one private workspace."
+
+msgid "একবার এন্ট্রি,"
+msgstr "Enter the details once."
+
+msgid "একবারে সর্বোচ্চ ৩৬৬ দিনের রিপোর্ট নিন।"
+msgstr "Choose a report period of up to 366 days."
+
+msgid "এখন কোনো পণ্য পথে নেই।"
+msgstr "No products are in transit."
+
+msgid "এখন কোনো স্টক সতর্কতা নেই।"
+msgstr "No stock alerts right now."
+
+msgid "এখন পরিশোধ (৳)"
+msgstr "Pay now (৳)"
+
+msgid "এখনো কোনো ফেরত নেই।"
+msgstr "No returns yet."
+
+msgid "এখনো কোনো মাস বন্ধ করা হয়নি।"
+msgstr "No months have been closed."
+
+msgid "এখনো কোনো রেকর্ড নেই"
+msgstr "No records yet"
+
+msgid "এখনো টাকা জমা বা রিফান্ড হয়নি।"
+msgstr "No payments or refunds yet."
+
+msgid "এখনো তৈরি হয়নি"
+msgstr "Pending"
+
+msgid "এখনো রিপোর্ট তৈরি হয়নি। ওপর থেকে সময়সীমা বেছে Excel নিন।"
+msgstr "No reports yet. Choose a date range above to create an Excel file."
+
+msgid "এটি একবারই করতে হবে। কোনো ডিফল্ট পাসওয়ার্ড নেই।"
+msgstr "Set up your Owner account and choose your own password."
+
+msgid "কনফার্ম"
+msgstr "Confirmed"
+
+msgid "কনফার্ম ও স্টক রিজার্ভ"
+msgstr "Confirm and reserve stock"
+
+msgid "কম স্টক সীমা"
+msgstr "Low-stock threshold"
+
+msgid "কমপক্ষে একটি পণ্য দিন।"
+msgstr "Add at least one product."
+
+msgid "কম্বো"
+msgstr "Combo"
+
+msgid "কম্বো ও অফার"
+msgstr "Combos and offers"
+
+msgid "কম্বো ও গিফট"
+msgstr "Combos and gifts"
+
+msgid "কম্বো যোগ করুন"
+msgstr "Add combo"
+
+msgid "কম্বো সংখ্যা"
+msgstr "Number of combos"
+
+msgid "কম্বো সংরক্ষিত হয়েছে।"
+msgstr "Combo saved."
+
+msgid "কম্বো সম্পাদনা"
+msgstr "Edit combo"
+
+msgid "কম্বোটি এখন চালু নেই।"
+msgstr "This combo is inactive."
+
+msgid "কম্বোতে চার্জযোগ্য পণ্য নেই।"
+msgstr "The combo contains no chargeable products."
+
+msgid "কম্বোর একটি পণ্য বন্ধ রয়েছে।"
+msgstr "A product in the combo is inactive."
+
+msgid "কম্বোর জন্য একটি গিফট নির্বাচন করুন।"
+msgstr "Choose a gift for the combo."
+
+msgid "কম্বোর দাম"
+msgstr "Combo price"
+
+msgid "কম্বোর দাম শূন্যের বেশি দিন।"
+msgstr "Enter a combo price greater than zero."
+
+msgid "কম্বোর নাম"
+msgstr "Combo name"
+
+msgid "কম্বোর পরিমাণ দিন।"
+msgstr "Enter the combo quantity."
+
+msgid "কম্বোর প্রতিটি চার্জযোগ্য পণ্যের স্বতন্ত্র বিক্রয়দর দিন।"
+msgstr "Enter standalone selling prices for all chargeable products in the combo."
+
+msgid "কম্বোর ফ্রি ডেলিভারি পরিবর্তন করব"
+msgstr "Override free delivery for the combo"
+
+msgid "কম্বোর ব্যবহারসীমা শেষ।"
+msgstr "The combo has reached its usage limit."
+
+msgid "কম্বোর ভেতরের আইটেম"
+msgstr "Items in the combo"
+
+msgid "কম্বোর মেয়াদ শেষ বা বন্ধ।"
+msgstr "The combo has expired or is inactive."
+
+msgid "কর বা VAT-এর কোনো হার অনুমান করে বসানো নেই। পণ্য ও কুরিয়ারের এন্ট্রি অ্যাডমিন দেবেন।"
+msgstr "Enter product and courier records manually. Tax and VAT rates require configuration."
+
+msgid "কর্মক্ষেত্রে ফিরুন"
+msgstr "Back to workspace"
+
+msgid "কস্ট"
+msgstr "Cost"
+
+msgid "কস্ট অনির্ধারিত — প্রকৃত কস্টসহ স্টক দিন।"
+msgstr "Unit cost is unknown. Enter stock with its actual cost."
+
+msgid "কস্ট শুরুর স্টক, ক্রয় বা উৎপাদন থেকে আসবে। শুধু বিক্রয়দর পরিবর্তনে পুরোনো অর্ডার বদলাবে না।"
+msgstr "Costs come from opening stock, purchases, or production. Past orders retain their original selling prices."
+
+msgid "কস্ট:"
+msgstr "Cost:"
+
+msgid "কাঁচামাল"
+msgstr "Raw material"
+
+msgid "কাঁচামাল থেকে তৈরি প্যাক—পরিমাণ ও প্রকৃত মূল্য।"
+msgstr "Track quantities and actual costs from raw materials to finished packs."
+
+msgid "কাজ"
+msgstr "Job"
+
+msgid "কাজ সম্পূর্ণ হলে এখানে জানানো হবে।"
+msgstr "Status will appear here when the restore finishes."
+
+msgid "কাজ হচ্ছে…"
+msgstr "Working…"
+
+msgid "কাজের তারিখ"
+msgstr "Action date"
+
+msgid "কারণ"
+msgstr "Reason"
+
+msgid "কারণ এবং টাকার পরিমাণ দিন।"
+msgstr "Enter a reason and an amount."
+
+msgid "কারণ ও ফেরত পণ্য দিন।"
+msgstr "Enter a reason and select the returned products."
+
+msgid "কারণ দিয়ে আবার খুলুন"
+msgstr "Reopen with a reason"
+
+msgid "কাস্টমার"
+msgstr "Customer"
+
+msgid "কাস্টমারের ডেলিভারি চার্জ (৳)"
+msgstr "Customer delivery charge (৳)"
+
+msgid "কাস্টমারের ডেলিভারি চার্জ ও নিজের কুরিয়ার খরচ আলাদা দিন। ফ্রি ডেলিভারি কম্বো যোগ করলে কাস্টমারের চার্জ স্বয়ংক্রিয়ভাবে শূন্য হবে।"
+msgstr "Enter the customer delivery charge and your courier cost separately. A free-delivery combo sets the customer charge to zero."
+
+msgid "কাস্টমারের নাম"
+msgstr "Customer name"
+
+msgid "কুরিয়ার ও প্যাকেজিং খরচ"
+msgstr "Courier and packaging costs"
+
+msgid "কুরিয়ার কস্ট অসম্পূর্ণ · লাভ প্রাথমিক"
+msgstr "Courier cost pending · Profit is provisional"
+
+msgid "কুরিয়ার কেটেছে"
+msgstr "Courier withholding"
+
+msgid "কুরিয়ার জমা"
+msgstr "Courier settlement"
+
+msgid "কুরিয়ার জমায় ব্যাংকে পাওয়া টাকা ও কেটে রাখা ফি আলাদা দিন। ফি নতুন খরচ হিসেবে দ্বিতীয়বার যোগ হবে না।"
+msgstr "For courier settlements, enter the bank deposit and the withheld fee separately. The fee has already been recognized."
+
+msgid "কুরিয়ার টাকা সংগ্রহ করবে (COD)"
+msgstr "Courier collects payment (COD)"
+
+msgid "কুরিয়ার পেমেন্ট অর্ডারের পেমেন্ট স্ক্রিনে করুন, যাতে অর্ডারের ফি মেলে।"
+msgstr "Use the order’s payment screen for courier payments so the order fees reconcile."
+
+msgid "কুরিয়ার বিল পরিশোধ"
+msgstr "Pay courier bill"
+
+msgid "কুরিয়ার বিল পরিশোধ হয়েছে।"
+msgstr "Courier bill paid."
+
+msgid "কুরিয়ার বিল পরিশোধ ↗"
+msgstr "Pay courier bill ↗"
+
+msgid "কুরিয়ার বিল বাকি"
+msgstr "Courier bill due"
+
+msgid "কুরিয়ার:"
+msgstr "Courier:"
+
+msgid "কুরিয়ারের জমা শুধু ডেলিভার্ড COD অর্ডারে হবে।"
+msgstr "Courier settlements apply to delivered COD orders."
+
+msgid "কুরিয়ারের নাম"
+msgstr "Courier name"
+
+msgid "কুরিয়ারের পথে থাকা পণ্য"
+msgstr "Products in transit"
+
+msgid "কেজি"
+msgstr "Kilogram"
+
+msgid "কেটে রাখা ফি অর্ডারের অপরিশোধিত কুরিয়ার খরচের চেয়ে বেশি।"
+msgstr "The fee withheld exceeds the order’s outstanding courier cost."
+
+msgid "কোড"
+msgstr "Code"
+
+msgid "কোনো পণ্য পাওয়া যায়নি"
+msgstr "No products found"
+
+msgid "কোনো ফেরত নেই।"
+msgstr "No returns."
+
+msgid "ক্যাম্পেইন"
+msgstr "Campaign"
+
+msgid "ক্যাম্পেইন দেওয়া হয়নি"
+msgstr "No campaign selected"
+
+msgid "ক্যাম্পেইনের নাম"
+msgstr "Campaign name"
+
+msgid "ক্যাম্পেইনের বাজেট ও প্রকৃত ব্যবহার"
+msgstr "Campaign budget and actual spending"
+
+msgid "ক্যাম্পেইনের বাজেট, প্রকৃত খরচ ও পেমেন্ট—স্বতন্ত্র হিসাব।"
+msgstr "Track campaign budgets, actual spending, and payments separately."
+
+msgid "ক্রেডিট"
+msgstr "Credit"
+
+msgid "ক্রেডিট খাত"
+msgstr "Credit account"
+
+msgid "ক্রেডিট ব্যালেন্স"
+msgstr "Credit balance"
+
+msgid "ক্রয় ও আমদানি"
+msgstr "Purchase & Import"
+
+msgid "ক্রয়, Ads বা অন্য বিল পরিশোধে এই বরাদ্দ নির্বাচন করলে বাস্তব ব্যবহার এখানে যুক্ত হবে।"
+msgstr "Select this allocation when paying a purchase, ad expense, or other bill to track actual spending."
+
+msgid "ক্রয়, স্টক এবং হিসাব একসঙ্গে সংরক্ষিত হয়েছে।"
+msgstr "Purchase, stock, and accounts saved together."
+
+msgid "ক্রয়ের আইটেম"
+msgstr "Purchase items"
+
+msgid "ক্রয়ের পরিমাণ ও দর শূন্যের বেশি দিন।"
+msgstr "Enter a positive purchase quantity and price."
+
+msgid "ক্রয়ের মুদ্রা"
+msgstr "Purchase currency"
+
+msgid "ক্ষতি"
+msgstr "Loss"
+
+msgid "ক্ষতির কারণ লিখুন।"
+msgstr "Enter a reason for the loss."
+
+msgid "খরচ"
+msgstr "Expenses"
+
+msgid "খরচ (৳)"
+msgstr "Expense (৳)"
+
+msgid "খরচ ঋণাত্মক হতে পারে না।"
+msgstr "Costs cannot be negative."
+
+msgid "খরচ একবার হিসাব হয়েছে। বাকি পেমেন্ট পরে দিতে পারবেন।"
+msgstr "Expense recorded. Pay any remaining balance later."
+
+msgid "খরচ ও পরিশোধের পরিমাণ সঠিক নয়।"
+msgstr "Enter valid expense and payment amounts."
+
+msgid "খরচ খুঁজুন"
+msgstr "Search expenses"
+
+msgid "খরচ পরিবর্তনের কারণ লিখুন।"
+msgstr "Enter a reason for changing the costs."
+
+msgid "খরচ ভাগসহ মোট কস্ট"
+msgstr "Total landed cost"
+
+msgid "খরচের এন্ট্রি"
+msgstr "Expense entries"
+
+msgid "খরচের খাত"
+msgstr "Expense account"
+
+msgid "খসড়া"
+msgstr "Draft"
+
+msgid "খাত"
+msgstr "Account"
+
+msgid "খুঁজুন"
+msgstr "Search"
+
+msgid "খোলা"
+msgstr "Open"
+
+msgid "গিফট"
+msgstr "Gift"
+
+msgid "গিফটের প্রকৃত কস্ট"
+msgstr "Actual gift cost"
+
+msgid "গুদাম"
+msgstr "Warehouse"
+
+msgid "গুদামের নষ্ট পণ্য"
+msgstr "Damaged warehouse stock"
+
+msgid "গুদামের বর্তমান স্টক"
+msgstr "Current warehouse stock"
+
+msgid "গ্রাম"
+msgstr "Gram"
+
+msgid "গ্রাহক / সরবরাহকারী / বিবরণ"
+msgstr "Customer / supplier / description"
+
+msgid "গ্রাহক ও কুরিয়ার"
+msgstr "Customers and couriers"
+
+msgid "গ্রাহকের ডেলিভারি চার্জ"
+msgstr "Delivery charged to customer"
+
+msgid "গড় ইউনিট কস্ট"
+msgstr "Average unit cost"
+
+msgid "চলতি বা ভবিষ্যতের মাস এখনই বন্ধ করা যাবে না।"
+msgstr "The current or a future month cannot be closed yet."
+
+msgid "চালানের পণ্য / উপকরণ"
+msgstr "Products and materials on the invoice"
+
+msgid "চালু"
+msgstr "Active"
+
+msgid "চালু করুন"
+msgstr "Activate"
+
+msgid "চূড়ান্ত"
+msgstr "Final"
+
+msgid "ছবি"
+msgstr "Photo"
+
+msgid "ছবির checksum মেলেনি।"
+msgstr "The image checksum does not match."
+
+msgid "ছবির সর্বোচ্চ আকার ৫ MB।"
+msgstr "The maximum image size is 5 MB."
+
+msgid "ছাড়"
+msgstr "Discount"
+
+msgid "জমা / পরিশোধ ↗"
+msgstr "Receive / pay ↗"
+
+msgid "জমা / রিফান্ড · {}"
+msgstr "Payment / refund · {}"
+
+msgid "জমা টাকা অর্ডারের মোটের সঙ্গে মেলেনি।"
+msgstr "The amount received does not match the order total."
+
+msgid "জমা থেকে কুরিয়ার কেটে রেখেছে (৳)"
+msgstr "Amount withheld by courier (৳)"
+
+msgid "জমা/অগ্রিম"
+msgstr "Payment / advance"
+
+msgid "টাকা"
+msgstr "Amount"
+
+msgid "টাকা জমা ও রিফান্ড"
+msgstr "Payments and refunds"
+
+msgid "টাকা জমা/রিফান্ড (৳)"
+msgstr "Payment / refund (৳)"
+
+msgid "টাকা জমার মাধ্যম নির্বাচন করুন।"
+msgstr "Select a payment account."
+
+msgid "টাকার অবস্থান"
+msgstr "Cash position"
+
+msgid "টাকার পরিমাণ ঋণাত্মক হতে পারে না।"
+msgstr "Amounts cannot be negative."
+
+msgid "টাকার পরিমাণ শূন্যের বেশি দিন।"
+msgstr "Enter an amount greater than zero."
+
+msgid "টাকার মাধ্যম (স্থানান্তরে উৎস)"
+msgstr "Cash or bank account (source for transfers)"
+
+msgid "টাকার লেনদেন সংরক্ষিত হয়েছে।"
+msgstr "Cash transaction saved."
+
+msgid "টি এন্ট্রি"
+msgstr "entries"
+
+msgid "টি রেকর্ড · পাতা"
+msgstr "records · Page"
+
+msgid "টি লাইন"
+msgstr "lines"
+
+msgid "ট্র্যাকিং / কনসাইনমেন্ট নম্বর"
+msgstr "Tracking / consignment number"
+
+msgid "ট্র্যাকিং দেওয়া হয়নি"
+msgstr "No tracking number"
+
+msgid "ঠিকানা"
+msgstr "Address"
+
+msgid "ডাউনলোড ↓"
+msgstr "Download ↓"
+
+msgid "ডাবল এন্ট্রি হিসাব"
+msgstr "Double-entry accounting"
+
+msgid "ডিসকাউন্টের পরিমাণ"
+msgstr "Discount amount"
+
+msgid "ডেটাবেস checksum মেলেনি।"
+msgstr "The database checksum does not match."
+
+msgid "ডেটাবেস ও ছবি ফিরিয়ে আনা হচ্ছে…"
+msgstr "Restoring the database and images…"
+
+msgid "ডেটাবেস ও ছবির পূর্ণ ব্যাকআপ তৈরি হয়েছে।"
+msgstr "Full backup of the database and images created."
+
+msgid "ডেটাবেস ও সব সংযুক্ত ছবি। ৩০টি দৈনিক ও ১২টি মাসিক ব্যাকআপ রাখা হয়।"
+msgstr "Includes the database and attachments. The app keeps 30 daily and 12 monthly backups."
+
+msgid "ডেটার অবস্থান"
+msgstr "Data location"
+
+msgid "ডেটার ফোল্ডার · E:\\Esay-Bite-Ltd"
+msgstr "Data folder · E:\\Esay-Bite-Ltd"
+
+msgid "ডেবিট"
+msgstr "Debit"
+
+msgid "ডেবিট এবং ক্রেডিট সমান হতে হবে।"
+msgstr "Debits and credits must balance."
+
+msgid "ডেবিট খাত"
+msgstr "Debit account"
+
+msgid "ডেবিট ব্যালেন্স"
+msgstr "Debit balance"
+
+msgid "ডেবিট-ক্রেডিট মিলেছে"
+msgstr "Debits and credits balance"
+
+msgid "ডেলিভারি চার্জ"
+msgstr "Delivery charge"
+
+msgid "ডেলিভারি চার্জ প্রযোজ্য"
+msgstr "Delivery charges apply"
+
+msgid "ডেলিভারি চার্জ ফেরত (৳)"
+msgstr "Refund delivery charge (৳)"
+
+msgid "ডেলিভারি চার্জের চেয়ে বেশি রিফান্ড।"
+msgstr "The refund exceeds the delivery charge."
+
+msgid "ডেলিভারি ঠিকানা"
+msgstr "Delivery address"
+
+msgid "ডেলিভারি ব্যর্থ"
+msgstr "Failed delivery"
+
+msgid "ডেলিভারি ব্যর্থ / ফেরত"
+msgstr "Failed delivery / return"
+
+msgid "ডেলিভারি ব্যর্থ হলে পাঠানো সব পণ্য একসঙ্গে ফেরত গ্রহণ করুন।"
+msgstr "For failed delivery, record the return of all shipped products together."
+
+msgid "ডেলিভারি ব্যর্থ হলে সব পাঠানো পণ্য ফেরত নিন।"
+msgstr "For a failed delivery, record the return of all shipped products."
+
+msgid "ডেলিভারি সম্পূর্ণ"
+msgstr "Mark as delivered"
+
+msgid "ডেলিভারির তারিখ পাঠানোর তারিখের আগে হতে পারে না।"
+msgstr "The delivery date cannot be earlier than the shipping date."
+
+msgid "ডেলিভারিসহ · ডেলিভার্ড বিক্রি থেকে"
+msgstr "Includes delivery charges on delivered orders"
+
+msgid "ডেলিভার্ড"
+msgstr "Delivered"
+
+msgid "ডেলিভার্ড ·"
+msgstr "delivered ·"
+
+msgid "ডেলিভার্ড বিক্রি হলে পণ্যের তালিকা এখানে আসবে।"
+msgstr "Products will appear here after orders are delivered."
+
+msgid "ড্যামেজ ও ক্ষতির হিসাব সংরক্ষিত হয়েছে।"
+msgstr "Stock damage and loss recorded."
+
+msgid "ড্যাশবোর্ড"
+msgstr "Dashboard"
+
+msgid "ড্যাশবোর্ডে ফিরুন"
+msgstr "Return to dashboard"
+
+msgid "তারকাচিহ্নিত ঘরগুলো পূরণ করুন। ভুল থাকলে সংশ্লিষ্ট ঘরের নিচে দেখাবে।"
+msgstr "Fill in the required fields. Any errors will appear below the relevant fields."
+
+msgid "তারিখ"
+msgstr "Date"
+
+msgid "তারিখ / ধরন"
+msgstr "Date / type"
+
+msgid "তারিখ / নং"
+msgstr "Date / no."
+
+msgid "তৈরি পণ্য"
+msgstr "Finished product"
+
+msgid "তৈরি পরিমাণ"
+msgstr "Output quantity"
+
+msgid "তৈরি পরিমাণ (পণ্যের স্টক এককে)"
+msgstr "Output quantity in the product’s stock unit"
+
+msgid "তৈরি হওয়া Excel রিপোর্ট"
+msgstr "Generated Excel reports"
+
+msgid "তৈরি হওয়া পণ্য"
+msgstr "Finished product"
+
+msgid "তৈরি হয়েছে"
+msgstr "Created"
+
+msgid "তৈরি:"
+msgstr "Created:"
+
+msgid "দর"
+msgstr "Rate"
+
+msgid "দাম/ফ্রি ডেলিভারি পরিবর্তনের কারণ"
+msgstr "Reason for changing price or free delivery"
+
+msgid "দিন অনুযায়ী Ads খরচ"
+msgstr "Daily ad spend"
+
+msgid "দিন অনুযায়ী নতুন অর্ডার"
+msgstr "New orders by day"
+
+msgid "দিন অনুযায়ী ব্যবসার চিত্র"
+msgstr "Daily business performance"
+
+msgid "দেওয়া হয়নি"
+msgstr "Not provided"
+
+msgid "দেখুন"
+msgstr "View"
+
+msgid "দেখুন ↗"
+msgstr "Apply ↗"
+
+msgid "দেনা"
+msgstr "Liability"
+
+msgid "দেনার খাত দিন।"
+msgstr "Select a liability account."
+
+msgid "দেশীয় পরিবহন (৳)"
+msgstr "Domestic transport (৳)"
+
+msgid "দৈনিক Ads খরচের চার্ট"
+msgstr "Daily ad spend chart"
+
+msgid "দৈনিক অর্ডার সংখ্যার চার্ট"
+msgstr "Daily order count chart"
+
+msgid "দৈনিক বিক্রি ও লাভের চার্ট"
+msgstr "Daily sales and profit chart"
+
+msgid "ধরন"
+msgstr "Type"
+
+msgid "নগদ/ব্যাংক মাধ্যম নির্বাচন করুন।"
+msgstr "Select a cash or bank account."
+
+msgid "নতুন Ads খরচ"
+msgstr "New ad expense"
+
+msgid "নতুন অর্ডার"
+msgstr "New order"
+
+msgid "নতুন কম্বো"
+msgstr "New combo"
+
+msgid "নতুন কম্বো যোগ করুন"
+msgstr "Add a combo"
+
+msgid "নতুন ক্রয়"
+msgstr "New purchase"
+
+msgid "নতুন ক্রয় / আমদানি"
+msgstr "New purchase / import"
+
+msgid "নতুন তথ্য যোগ করলে এখানে তালিকা ও হিসাব দেখা যাবে।"
+msgstr "New records and totals will appear here as you enter data."
+
+msgid "নতুন পণ্য"
+msgstr "New product"
+
+msgid "নতুন পরিচালন খরচ"
+msgstr "New operating expense"
+
+msgid "নতুন ব্যবহারকারী"
+msgstr "New user"
+
+msgid "নতুন ব্যবহারকারী তৈরি হয়েছে।"
+msgstr "New user created."
+
+msgid "নতুন সংস্করণ তৈরি হবে; আগের ফাইল থাকবে।"
+msgstr "A new version will be created and the previous file will remain available."
+
+msgid "নতুন সংস্করণ ↻"
+msgstr "New version ↻"
+
+msgid "নষ্ট"
+msgstr "Damaged"
+
+msgid "নষ্ট পরিমাণ"
+msgstr "Damaged quantity"
+
+msgid "নাম"
+msgstr "Name"
+
+msgid "নাম / বিবরণ"
+msgstr "Name / description"
+
+msgid "নাম ও সঠিক পরিমাণ দিন।"
+msgstr "Enter a name and a valid amount."
+
+msgid "নাম, কোড বা ফোন দিয়ে খুঁজুন"
+msgstr "Search by name, code, or phone"
+
+msgid "নিজের অ্যাকাউন্ট বন্ধ করা যাবে না।"
+msgstr "You cannot deactivate your own account."
+
+msgid "নিজের ক্যাটালগ, প্যাক সাইজ ও অফার পরিচালনা করুন।"
+msgstr "Manage your catalogue, pack sizes, and offers."
+
+msgid "নিজের পাসওয়ার্ড পরিবর্তন"
+msgstr "Change your password"
+
+msgid "নিজের বহন করা কুরিয়ার"
+msgstr "Courier cost covered by you"
+
+msgid "নিজের মাধ্যমের মধ্যে স্থানান্তর"
+msgstr "Transfer between your accounts"
+
+msgid "নিজের সময়সীমার Excel"
+msgstr "Excel for a custom period"
+
+msgid "নিট লাভ"
+msgstr "Net profit"
+
+msgid "নির্ধারিত কাজ সম্পন্ন হলে এখানে দেখা যাবে।"
+msgstr "Completed scheduled jobs will appear here."
+
+msgid "নির্ধারিত বিক্রয়দর"
+msgstr "Default selling price"
+
+msgid "নির্বাচিত ব্যাকআপে হিসাব ফিরিয়ে নিন"
+msgstr "Restore the selected backup"
+
+msgid "নির্বাচিত সময়সীমা"
+msgstr "Selected period"
+
+msgid "নির্বাচিত সময়ে তৈরি অর্ডার"
+msgstr "Orders placed in the selected period"
+
+msgid "নির্বাচিত সময়ের লাভ"
+msgstr "Profit for the selected period"
+
+msgid "নির্বাচিত সময়ের স্বীকৃত খরচ"
+msgstr "Recognized spending for the selected period"
+
+msgid "নিশ্চিত করতে RESTORE লিখুন"
+msgstr "Type RESTORE to confirm"
+
+msgid "নিশ্চিত করতে RESTORE লিখুন।"
+msgstr "Type RESTORE to confirm."
+
+msgid "নেট জমা"
+msgstr "Net received"
+
+msgid "নেট বিক্রি"
+msgstr "Net sales"
+
+msgid "নেট বিক্রি (ডেলিভারিসহ)"
+msgstr "Net sales including delivery"
+
+msgid "নোট"
+msgstr "Notes"
+
+msgid "নোট ও পরিবর্তনের কারণ"
+msgstr "Notes and reasons for changes"
+
+msgid "পছন্দযোগ্য আইটেমটিকে গিফটও চিহ্নিত করুন।"
+msgstr "Mark an optional item as a gift as well."
+
+msgid "পছন্দযোগ্য গিফট"
+msgstr "Optional gift"
+
+msgid "পছন্দের গিফট (প্রযোজ্য হলে)"
+msgstr "Gift choice if applicable"
+
+msgid "পণ্য"
+msgstr "Product"
+
+msgid "পণ্য / ব্যাচ"
+msgstr "Product / batch"
+
+msgid "পণ্য আর্কাইভ হয়েছে।"
+msgstr "Product archived."
+
+msgid "পণ্য ও কম্বো"
+msgstr "Products & Combos"
+
+msgid "পণ্য ও গিফটের কস্ট"
+msgstr "Product and gift costs"
+
+msgid "পণ্য ও গিফটের মোট কস্ট"
+msgstr "Total product and gift costs"
+
+msgid "পণ্য ও স্টক সেটআপ করে নতুন অর্ডার যোগ করুন।"
+msgstr "Set up products and stock, then create an order."
+
+msgid "পণ্য খুঁজুন"
+msgstr "Search products"
+
+msgid "পণ্য চালু করতে বিক্রয়দর দিন।"
+msgstr "Enter a selling price to activate this product."
+
+msgid "পণ্য যোগ করুন"
+msgstr "Add product"
+
+msgid "পণ্য যোগ করে শুরুর স্টক বা ক্রয় এন্ট্রি করুন।"
+msgstr "Add products and record opening stock or purchases."
+
+msgid "পণ্য সংরক্ষিত হয়েছে।"
+msgstr "Product saved."
+
+msgid "পণ্য সম্পাদনা"
+msgstr "Edit product"
+
+msgid "পণ্য সেটআপ"
+msgstr "Set up products"
+
+msgid "পণ্য/উপকরণ"
+msgstr "Product / material"
+
+msgid "পণ্যটি অন্য রেকর্ডে ব্যবহৃত। আর্কাইভ করুন।"
+msgstr "This product is linked to another record. Archive it."
+
+msgid "পণ্যের কোড"
+msgstr "Product code"
+
+msgid "পণ্যের ক্যাটালগ"
+msgstr "Product catalogue"
+
+msgid "পণ্যের দাম ও প্রকৃত স্টক দিন"
+msgstr "Enter product prices and actual stock"
+
+msgid "পণ্যের নাম"
+msgstr "Product name"
+
+msgid "পণ্যের নাম বা কোড"
+msgstr "Product name or code"
+
+msgid "পণ্যের নেট বিক্রি"
+msgstr "Net product sales"
+
+msgid "পণ্যের বর্তমান দাম, প্রকৃত কস্টসহ স্টক এবং শুরুর টাকা যোগ করুন।"
+msgstr "Set product prices, enter stock with actual costs, and record your opening cash."
+
+msgid "পণ্যের মোট"
+msgstr "Items total"
+
+msgid "পথে"
+msgstr "In transit"
+
+msgid "পরিবর্তনের ইতিহাস"
+msgstr "Change history"
+
+msgid "পরিবর্তনের কারণ"
+msgstr "Reason for change"
+
+msgid "পরিমাণ"
+msgstr "Quantity"
+
+msgid "পরিমাণ (পণ্যের এককে)"
+msgstr "Quantity in the product’s unit"
+
+msgid "পরিমাণ (৳)"
+msgstr "Amount (৳)"
+
+msgid "পরিমাণ ধনাত্মক এবং কস্ট শূন্য বা বেশি হতে হবে।"
+msgstr "Enter a positive quantity and a cost of zero or more."
+
+msgid "পরিমাণ প্রতিটি পণ্যের নিজস্ব স্টক এককে দিন। যেমন কাঁচামাল kg হলে kg, আউটপুট pack হলে প্যাক সংখ্যা। স্বাভাবিক শুকানোর ওজন হ্রাস আলাদা ড্যামেজ নয়।"
+msgstr "Enter quantities in each product’s stock unit, such as kg for raw materials and packs for finished products. Normal drying loss is part of the production cost."
+
+msgid "পরিশোধ"
+msgstr "Paid"
+
+msgid "পরীক্ষা করে পুনরায় বিক্রিযোগ্য"
+msgstr "Inspected and resellable"
+
+msgid "পরীক্ষামূলক কর্মক্ষেত্র"
+msgstr "Demo workspace"
+
+msgid "পরের →"
+msgstr "Next →"
+
+msgid "পর্যন্ত"
+msgstr "as of"
+
+msgid "পাওনা, স্টক ও বিলের নিয়ন্ত্রিত খাত সংশ্লিষ্ট ফর্ম থেকেই পরিবর্তন করুন।"
+msgstr "Use the dedicated forms to adjust controlled receivable, stock, and bill accounts."
+
+msgid "পাঠানো"
+msgstr "Shipped"
+
+msgid "পাঠানো অর্ডারের জন্য ফেরত গ্রহণ ব্যবহার করুন।"
+msgstr "Use the return action for a shipped order."
+
+msgid "পাঠানো হয়েছে"
+msgstr "Mark as shipped"
+
+msgid "পাসওয়ার্ড"
+msgstr "Password"
+
+msgid "পাসওয়ার্ড আবার লিখুন"
+msgstr "Confirm password"
+
+msgid "পাসওয়ার্ড পরিবর্তন"
+msgstr "Change password"
+
+msgid "পূর্ণ ব্যাকআপ রিস্টোর"
+msgstr "Restore full backup"
+
+msgid "পেছনের হিসাব"
+msgstr "went into"
+
+msgid "পেমেন্ট করলে দ্বিতীয়বার খরচ হবে না"
+msgstr "Paying a bill does not record a second expense"
+
+msgid "পেমেন্ট সংরক্ষিত হয়েছে।"
+msgstr "Payment saved."
+
+msgid "পেমেন্টের ধরন"
+msgstr "Payment type"
+
+msgid "পেমেন্টের মাধ্যম"
+msgstr "Payment method"
+
+msgid "পেমেন্টের মাধ্যম দিন।"
+msgstr "Select a payment method."
+
+msgid "পেমেন্টের মাধ্যম নির্বাচন করুন।"
+msgstr "Select a payment method."
+
+msgid "প্যাক সাইজ"
+msgstr "Pack size"
+
+msgid "প্যাক/পিস"
+msgstr "Pack / piece"
+
+msgid "প্যাকেজিং"
+msgstr "Packaging"
+
+msgid "প্রকৃত landed cost, সরবরাহকারী ও বাকি বিল।"
+msgstr "Actual landed costs, suppliers, and outstanding bills."
+
+msgid "প্রকৃত ইউনিট কস্ট (৳)"
+msgstr "Actual unit cost (৳)"
+
+msgid "প্রকৃত কুরিয়ার খরচ"
+msgstr "Actual courier cost"
+
+msgid "প্রকৃত কুরিয়ার খরচ ইতিমধ্যে পরিশোধ/কেটে রাখা টাকার চেয়ে কম হতে পারে না।"
+msgstr "Actual courier cost cannot be less than the amount already paid or withheld."
+
+msgid "প্রকৃত কুরিয়ার খরচ দিন / সংশোধন করুন ↗"
+msgstr "Enter or correct actual courier costs ↗"
+
+msgid "প্রকৃত খরচ যোগ করলে মোট হিসাব ও চার্ট আপডেট হবে।"
+msgstr "The totals and chart update when you enter actual expenses."
+
+msgid "প্রকৃত খরচ হালনাগাদ হয়েছে।"
+msgstr "Actual costs updated."
+
+msgid "প্রকৃত ব্যবহৃত উপকরণ ও প্যাকেট"
+msgstr "Materials and packaging actually used"
+
+msgid "প্রতি অর্ডারে আইটেম, কুরিয়ার, পেমেন্ট ও প্রকৃত লাভ।"
+msgstr "Track items, courier costs, payments, and profit for each order."
+
+msgid "প্রতি মিনিটে হালনাগাদ"
+msgstr "Updates every minute"
+
+msgid "প্রতিটি অর্ডার থেকে পুরো ব্যবসার হিসাব—এক জায়গায়।"
+msgstr "See orders and business finances in one place."
+
+msgid "প্রতিটি পছন্দযোগ্য গিফটকে “ফ্রি গিফট” এবং “পছন্দযোগ্য গিফট” দুটোই চিহ্নিত করুন। অর্ডারে সেখান থেকে একটি বেছে নেওয়া যাবে।"
+msgstr "Mark each optional gift as both “Free gift” and “Optional gift.” You can choose one of these gifts when placing an order."
+
+msgid "প্রতিটি পণ্য পরীক্ষা করে বিক্রিযোগ্য চিহ্ন দিন।"
+msgstr "Inspect each item and mark it as resellable if appropriate."
+
+msgid "প্রতিটি বিক্রির"
+msgstr "Know what"
+
+msgid "প্রতিষ্ঠান"
+msgstr "Company"
+
+msgid "প্রতিষ্ঠানের তথ্য"
+msgstr "Company details"
+
+msgid "প্রতিষ্ঠানের নাম"
+msgstr "Company name"
+
+msgid "প্রতিষ্ঠানের সেটিংস সংরক্ষিত হয়েছে।"
+msgstr "Company settings saved."
+
+msgid "প্রথম Owner অ্যাকাউন্ট মূল PC-তে http://127.0.0.1:8000 খুলে তৈরি করুন।"
+msgstr "Create the first Owner account on the host PC at http://127.0.0.1:8000."
+
+msgid "প্রথম অর্ডারের অপেক্ষায়"
+msgstr "Waiting for your first order"
+
+msgid "প্রথম ক্যাম্পেইন যোগ করুন।"
+msgstr "Add your first campaign."
+
+msgid "প্রথম দিনের প্রস্তুতি সম্পন্ন করুন"
+msgstr "Complete your first-day setup"
+
+msgid "প্রথমবারের সেটআপ"
+msgstr "First-time setup"
+
+msgid "প্রধান মেনু"
+msgstr "Main menu"
+
+msgid "প্রাথমিক"
+msgstr "Provisional"
+
+msgid "প্রিন্ট / PDF"
+msgstr "Print / PDF"
+
+msgid "প্রয়োজনমতো আরও সারি যোগ করুন।"
+msgstr "Add as many rows as you need."
+
+msgid "প্রয়োজনীয় তথ্য"
+msgstr "Required information"
+
+msgid "প্ল্যাটফর্ম"
+msgstr "Platform"
+
+msgid "ফাইল"
+msgstr "File"
+
+msgid "ফাইল পাওয়া যায়নি।"
+msgstr "File not found."
+
+msgid "ফি"
+msgstr "Fee"
+
+msgid "ফিরে যান"
+msgstr "Go back"
+
+msgid "ফিসহ মোট খরচ"
+msgstr "Total cost including fees"
+
+msgid "ফেরত"
+msgstr "Returned"
+
+msgid "ফেরত / বাতিল"
+msgstr "Returned / cancelled"
+
+msgid "ফেরত গ্রহণ · {}"
+msgstr "Receive return · {}"
+
+msgid "ফেরত গ্রহণ করুন"
+msgstr "Receive return"
+
+msgid "ফেরত গ্রহণ হয়েছে। প্রযোজ্য হলে পেমেন্ট স্ক্রিন থেকে রিফান্ড দিন।"
+msgstr "Return received. Issue a refund from the payment screen if needed."
+
+msgid "ফেরত দেওয়ার বাকি টাকার চেয়ে বেশি।"
+msgstr "The amount exceeds the outstanding refund."
+
+msgid "ফেরত পাওয়া পণ্য"
+msgstr "Returned products"
+
+msgid "ফেরত:"
+msgstr "Returned:"
+
+msgid "ফেরতের ইতিহাস"
+msgstr "Return history"
+
+msgid "ফেরতের কারণ"
+msgstr "Return reason"
+
+msgid "ফেরতের কারণ, রিফান্ড ও প্রকৃত ক্ষতি।"
+msgstr "Return reasons, refunds, and actual losses."
+
+msgid "ফেরতের তথ্য"
+msgstr "Return details"
+
+msgid "ফেরতের তারিখ অর্ডার পাঠানোর/ডেলিভারির আগে হতে পারে না।"
+msgstr "The return date cannot precede shipment or delivery."
+
+msgid "ফেরতের পরিমাণ"
+msgstr "Return quantity"
+
+msgid "ফেরতের পরিমাণ বিক্রি হওয়া অবশিষ্ট পণ্যের চেয়ে বেশি।"
+msgstr "The return quantity exceeds the remaining sold quantity."
+
+msgid "ফেরতের সমন্বয়"
+msgstr "Return adjustment"
+
+msgid "ফোন"
+msgstr "Phone"
+
+msgid "ফ্রি গিফট"
+msgstr "Free gift"
+
+msgid "ফ্রি ডেলিভারি"
+msgstr "Free delivery"
+
+msgid "ফ্রি ডেলিভারি পরিবর্তনের কারণ লিখুন।"
+msgstr "Enter a reason for overriding free delivery."
+
+msgid "বন্ধ"
+msgstr "Inactive"
+
+msgid "বন্ধ / পুরোনো রেফারেন্স"
+msgstr "Inactive / archived reference"
+
+msgid "বন্ধ করুন"
+msgstr "Deactivate"
+
+msgid "বরাদ্দ"
+msgstr "Allocation"
+
+msgid "বরাদ্দ দিলেই লাভ বা নগদ কমে না। Ads, ক্রয় বা যন্ত্রের প্রকৃত পেমেন্টের সময় বরাদ্দ নির্বাচন করুন।"
+msgstr "An allocation sets aside a budget. Select it when you pay for ads, purchases, or equipment."
+
+msgid "বরাদ্দ নির্বাচন করে পেমেন্ট করলে এখানে ব্যবহার যুক্ত হবে।"
+msgstr "Payments linked to an allocation will appear here."
+
+msgid "বরাদ্দ বাজেটের অবশিষ্ট টাকার চেয়ে ব্যবহার বেশি।"
+msgstr "This spending exceeds the remaining allocation."
+
+msgid "বরাদ্দের অবশিষ্ট:"
+msgstr "Allocation remaining:"
+
+msgid "বরাদ্দের নাম"
+msgstr "Allocation name"
+
+msgid "বরাদ্দের পরিমাণ সঠিক নয়।"
+msgstr "Invalid allocation amount."
+
+msgid "বর্তমান অনুমান"
+msgstr "Current estimate"
+
+msgid "বর্তমান ইউনিট কস্ট {cost} · ব্যবহারযোগ্য {stock} {unit} · আইটেমের প্রাথমিক অবদান {margin} (অর্ডারের অতিরিক্ত ছাড় ও খরচের আগে)"
+msgstr "Unit cost {cost} · Available {stock} {unit} · Estimated item contribution {margin} (before order-level discounts and costs)"
+
+msgid "বর্তমান ডেটার একটি নিরাপত্তা ব্যাকআপ আগে তৈরি হবে। এরপর নির্বাচিত ব্যাকআপের তথ্য ও ছবি ফিরবে। রিস্টোর চলার সময় অ্যাপ সাময়িক বন্ধ থাকবে এবং শেষে আবার লগইন করতে হতে পারে।"
+msgstr "The app first backs up current data, then restores the selected records and images. The app will be temporarily unavailable and may ask you to sign in again."
+
+msgid "বাংলাদেশ সময়"
+msgstr "Bangladesh time"
+
+msgid "বাইরের অতিরিক্ত প্যাকেজিং (৳)"
+msgstr "Extra outer packaging (৳)"
+
+msgid "বাইরের প্যাকেজিং"
+msgstr "Outer packaging"
+
+msgid "বাইরের প্যাকেজিং খরচ"
+msgstr "Outer packaging cost"
+
+msgid "বাকি"
+msgstr "Outstanding"
+
+msgid "বাকি (+) / রিফান্ড (−)"
+msgstr "Due (+) / refund (−)"
+
+msgid "বাকি (+) / রিফান্ড বাকি (−)"
+msgstr "Due (+) / refund due (−)"
+
+msgid "বাকি / রিফান্ড"
+msgstr "Outstanding / refund"
+
+msgid "বাকি বিল"
+msgstr "Outstanding bills"
+
+msgid "বাকি বিল পরিশোধ"
+msgstr "Pay outstanding bill"
+
+msgid "বাজেট"
+msgstr "Budget"
+
+msgid "বাজেট বরাদ্দ হয়েছে। এতে লাভ বা নগদ কমেনি।"
+msgstr "Budget allocated. Profit and cash balances are unchanged."
+
+msgid "বাজেট শূন্য বা বেশি দিন।"
+msgstr "Enter a budget of zero or more."
+
+msgid "বাতিল"
+msgstr "Cancelled"
+
+msgid "বাতিল অর্ডারে টাকা জমা দেওয়া যাবে না।"
+msgstr "You cannot receive payments on a cancelled order."
+
+msgid "বাতিল ও স্টক ছাড়ুন"
+msgstr "Cancel and release stock"
+
+msgid "বাতিল করুন"
+msgstr "Cancel order"
+
+msgid "বাদ দিন"
+msgstr "Remove"
+
+msgid "বাস্তব ব্যবহার"
+msgstr "Actual spending"
+
+msgid "বাস্তব ব্যবহার কোথায় হয়েছে"
+msgstr "Where allocations were spent"
+
+msgid "বিক্রি অনুযায়ী হিসাব"
+msgstr "Based on sales"
+
+msgid "বিক্রি ও লাভের গতিপথ"
+msgstr "Sales and profit trend"
+
+msgid "বিক্রির কস্ট ও পরিচালন খরচসহ"
+msgstr "Includes cost of sales and operating expenses"
+
+msgid "বিক্রির পর ফেরত"
+msgstr "Post-sale return"
+
+msgid "বিক্রয় সমন্বয়"
+msgstr "Sales adjustment"
+
+msgid "বিক্রয়দর"
+msgstr "Selling price"
+
+msgid "বিক্রয়দর পরিবর্তনের কারণ লিখুন।"
+msgstr "Enter the reason for changing the selling price."
+
+msgid "বিদেশি ইনভয়েসের দর সেই মুদ্রায় দিন। শিপিং, আমদানি খরচ ও পরিবহন BDT-তে দিন। এগুলো ক্রয়মূল্যের অনুপাতে আইটেমে ভাগ হবে।"
+msgstr "Enter invoice prices in the invoice currency. Enter shipping, import costs, and transport in BDT. These costs are allocated in proportion to item purchase values."
+
+msgid "বিনিময় হার শূন্যের বেশি হতে হবে।"
+msgstr "Enter an exchange rate greater than zero."
+
+msgid "বিপরীত এন্ট্রি দিন"
+msgstr "Post reversing entry"
+
+msgid "বিপরীত এন্ট্রি দেওয়া হয়েছে।"
+msgstr "Reversing entry posted."
+
+msgid "বিপরীত হয়েছে"
+msgstr "Reversed"
+
+msgid "বিবরণ"
+msgstr "Description"
+
+msgid "বিবরণ দিয়ে খুঁজুন"
+msgstr "Search by description"
+
+msgid "বিবরণ/কারণ"
+msgstr "Description / reason"
+
+msgid "বিল"
+msgstr "Bill"
+
+msgid "বিল আগেই খরচ/স্টক হিসেবে স্বীকৃত হয়েছে। এই পেমেন্ট শুধু দেনা কমাবে।"
+msgstr "The bill has already been recognized as an expense or stock. This payment reduces the payable."
+
+msgid "বিল ও রিফান্ড বাকি"
+msgstr "Outstanding bills and refunds"
+
+msgid "বিল পরিশোধ"
+msgstr "Pay bill"
+
+msgid "বিলের বাকি টাকা পরিশোধ হয়েছে।"
+msgstr "Outstanding bill paid."
+
+msgid "বিলের বাকি টাকার চেয়ে বেশি পরিশোধ।"
+msgstr "The payment exceeds the outstanding bill amount."
+
+msgid "বেশি বিক্রি হওয়া পণ্য"
+msgstr "Best-selling products"
+
+msgid "ব্যক্তিগত নেটওয়ার্ক"
+msgstr "Private network"
+
+msgid "ব্যবসা বাড়ুক।"
+msgstr "Grow your business."
+
+msgid "ব্যবসার আজকের চিত্র"
+msgstr "Business overview"
+
+msgid "ব্যবসার পরিচালন খরচ"
+msgstr "Business operating expenses"
+
+msgid "ব্যবহার"
+msgstr "Uses"
+
+msgid "ব্যবহার হয়েছে"
+msgstr "Used"
+
+msgid "ব্যবহারকারী"
+msgstr "User"
+
+msgid "ব্যবহারকারী ও অনুমতি"
+msgstr "Users and permissions"
+
+msgid "ব্যবহারযোগ্য"
+msgstr "Available"
+
+msgid "ব্যবহারযোগ্য নগদ"
+msgstr "Available cash"
+
+msgid "ব্যবহারযোগ্য স্টক"
+msgstr "Available stock"
+
+msgid "ব্যবহৃত উপকরণ"
+msgstr "Materials used"
+
+msgid "ব্যবহৃত উপকরণ/প্যাকেট"
+msgstr "Materials / packaging used"
+
+msgid "ব্যবহৃত পণ্য মুছতে পারবেন না। আর্কাইভ করুন।"
+msgstr "Archive products that have been used in existing records."
+
+msgid "ব্যবহৃত পরিমাণ (উপকরণের এককে)"
+msgstr "Quantity used in the material’s unit"
+
+msgid "ব্যাকআপ ক্ষতিগ্রস্ত।"
+msgstr "The backup is damaged."
+
+msgid "ব্যাকআপ ফাইল পাওয়া যায়নি।"
+msgstr "Backup file not found."
+
+msgid "ব্যাকআপ ব্যর্থ হয়েছে। লগ ও PostgreSQL-এর অবস্থা দেখুন।"
+msgstr "Backup failed. Check the logs and PostgreSQL status."
+
+msgid "ব্যাকআপ রিস্টোর · Esay Bite Ltd"
+msgstr "Backup restore · Esay Bite Ltd"
+
+msgid "ব্যাকআপ রিস্টোর চলছে"
+msgstr "Restoring backup"
+
+msgid "ব্যাকআপ রিস্টোর চলছে। কিছুক্ষণ পর রিফ্রেশ করুন।"
+msgstr "A backup is being restored. Refresh in a moment."
+
+msgid "ব্যাকআপের checksum মেলেনি।"
+msgstr "The backup checksum does not match."
+
+msgid "ব্যাচ"
+msgstr "Batch"
+
+msgid "ব্যাচ ও মেয়াদ"
+msgstr "Batches and expiry dates"
+
+msgid "ব্যাচ ও স্টকের পরিমাণ মেলেনি।"
+msgstr "Batch and stock quantities do not match."
+
+msgid "ব্যাচ:"
+msgstr "Batch:"
+
+msgid "ব্যাচভিত্তিক স্টক এখনো নেই।"
+msgstr "No stock batches yet."
+
+msgid "ভবিষ্যতের তারিখে চূড়ান্ত লেনদেন করা যাবে না।"
+msgstr "You cannot post a transaction dated in the future."
+
+msgid "ভিন্ন Wi-Fi থেকে ব্যবহারের জন্য মূল PC ও প্রত্যেক অ্যাডমিনের ডিভাইস Tailscale-এ সংযুক্ত থাকতে হবে।"
+msgstr "To use the app from another Wi-Fi network, connect the host PC and each admin device to Tailscale."
+
+msgid "ভিন্ন নগদ/ব্যাংক মাধ্যম নির্বাচন করুন।"
+msgstr "Select a different cash or bank account."
+
+msgid "ভেতরের প্রতিটি আইটেম ও গিফটের স্টক ও কস্ট আলাদাভাবে ধরা হবে।"
+msgstr "Stock and costs are tracked separately for each item and gift."
+
+msgid "মাধ্যম"
+msgstr "Method"
+
+msgid "মাধ্যম নির্বাচন করুন"
+msgstr "Select payment method"
+
+msgid "মাধ্যম নির্বাচন করুন।"
+msgstr "Select a payment method."
+
+msgid "মালিকের উত্তোলন"
+msgstr "Owner withdrawal"
+
+msgid "মাস"
+msgstr "Month"
+
+msgid "মাস বন্ধ / খুলুন"
+msgstr "Close / reopen month"
+
+msgid "মাস বন্ধ করুন"
+msgstr "Close month"
+
+msgid "মাসের হিসাব বন্ধ / খুলুন"
+msgstr "Close / reopen the month"
+
+msgid "মাসের হিসাব বন্ধ করা"
+msgstr "Close a month"
+
+msgid "মাসের হিসাবের অবস্থা সংরক্ষিত হয়েছে।"
+msgstr "Month status saved."
+
+msgid "মাসের ১ তারিখ · ০০:১০"
+msgstr "1st of the month · 00:10"
+
+msgid "মুছুন"
+msgstr "Delete"
+
+msgid "মুদ্রা"
+msgstr "Currency"
+
+msgid "মুদ্রা:"
+msgstr "Currency:"
+
+msgid "মূল এন্ট্রি রেখে আজকের তারিখে বিপরীত জার্নাল হবে। এরপর সঠিক খরচ নতুন করে দিন।"
+msgstr "A reversing entry will be posted today and the original entry will remain on record. Enter the corrected expense afterward."
+
+msgid "মূল খরচ"
+msgstr "Base cost"
+
+msgid "মূল খরচ ও ফিসহ"
+msgstr "Base cost plus fees"
+
+msgid "মূল লেনদেনের হিসাব"
+msgstr "Original journal entry"
+
+msgid "মূলধন"
+msgstr "Equity"
+
+msgid "মূলধন (উত্তোলন বাদে)"
+msgstr "Capital net of withdrawals"
+
+msgid "মূলধন / উত্তোলন / স্থানান্তর / যন্ত্র"
+msgstr "Capital / withdrawal / transfer / equipment"
+
+msgid "মূলধন ও উত্তোলন লাভ-ক্ষতি নয়। যন্ত্র ক্রয় সম্পদ হিসেবে থাকবে।"
+msgstr "Capital and withdrawals are equity transactions. Equipment purchases are assets."
+
+msgid "মূলধন/শুরুর টাকা জমা"
+msgstr "Capital / opening cash deposit"
+
+msgid "মূল্য"
+msgstr "Value"
+
+msgid "মূল্য ভাগ করতে আইটেমগুলোর স্বতন্ত্র বিক্রয়দর দিন।"
+msgstr "Enter the standalone selling price of each item to split the amount."
+
+msgid "মেনু খোলা বা বন্ধ করুন"
+msgstr "Toggle menu"
+
+msgid "মেয়াদ"
+msgstr "Expiry"
+
+msgid "মেয়াদ শেষ"
+msgstr "Expiry date"
+
+msgid "মেয়াদ:"
+msgstr "Expiry:"
+
+msgid "মোট"
+msgstr "Total"
+
+msgid "মোট কস্ট"
+msgstr "Total cost"
+
+msgid "মোট ক্রয় কস্ট"
+msgstr "Total purchase cost"
+
+msgid "মোট খরচ"
+msgstr "Total costs"
+
+msgid "মোট ছাড়"
+msgstr "Total discount"
+
+msgid "মোট দেনা"
+msgstr "Total payables"
+
+msgid "মোট পাওনা"
+msgstr "Total receivables"
+
+msgid "মোট বরাদ্দ"
+msgstr "Total allocated"
+
+msgid "মোট সম্পদ"
+msgstr "Total assets"
+
+msgid "যন্ত্র"
+msgstr "Equipment"
+
+msgid "যন্ত্র/স্থায়ী সম্পদ ক্রয়"
+msgstr "Purchase equipment / fixed assets"
+
+msgid "যাচাই প্রয়োজন"
+msgstr "Review needed"
+
+msgid "যে মাসের হিসাব বন্ধ/খুলবেন (মাসের যেকোনো তারিখ)"
+msgstr "Month to close or reopen (pick any date in that month)"
+
+msgid "রিচার্জ, প্রশাসনিক বিদ্যুৎ, পরিবহন ও ব্যবসার অন্যান্য খরচ।"
+msgstr "Phone top-ups, administrative electricity, transport, and other operating costs."
+
+msgid "রিজার্ভ"
+msgstr "Reserved"
+
+msgid "রিজার্ভ করা পণ্য নতুন অর্ডারে ব্যবহার করা যাবে না।"
+msgstr "Reserved stock is unavailable for new orders."
+
+msgid "রিটার্ন ও ড্যামেজ"
+msgstr "Returns & Damage"
+
+msgid "রিটার্ন কুরিয়ার"
+msgstr "Return courier"
+
+msgid "রিপোর্ট ও ব্যাকআপ"
+msgstr "Reports & Backups"
+
+msgid "রিপোর্ট খুলুন ↗"
+msgstr "Open reports ↗"
+
+msgid "রিফান্ড"
+msgstr "Refund"
+
+msgid "রিফান্ডে কুরিয়ার ফি থাকবে না।"
+msgstr "Refunds cannot include a courier fee."
+
+msgid "রিফান্ডের আগে বাতিল বা ফেরত গ্রহণ করুন।"
+msgstr "Cancel the order or receive the return before issuing a refund."
+
+msgid "রিস্টোর প্রক্রিয়া শুরু হয়নি। আগের হিসাব অপরিবর্তিত আছে।"
+msgstr "The restore could not start. Existing records are intact."
+
+msgid "রিস্টোর শুরু করুন"
+msgstr "Start restore"
+
+msgid "রিস্টোর সম্পূর্ণ হয়নি। logs/restore.log দেখুন। আগের নিরাপত্তা ব্যাকআপ সংরক্ষিত আছে।"
+msgstr "Restore failed. Check logs/restore.log. The safety backup is available."
+
+msgid "রিস্টোর সম্পূর্ণ হয়েছে। প্রয়োজন হলে ব্যাকআপের Owner অ্যাকাউন্ট দিয়ে আবার লগইন করুন।"
+msgstr "Restore complete. Sign in with the Owner account from the backup if needed."
+
+msgid "রিস্টোর ↗"
+msgstr "Restore ↗"
+
+msgid "রেকর্ড"
+msgstr "Record"
+
+msgid "রেফারেন্স"
+msgstr "Reference"
+
+msgid "লগআউট ↗"
+msgstr "Log out ↗"
+
+msgid "লগইন করুন"
+msgstr "Sign in"
+
+msgid "লগইন সম্পন্ন হয়নি। Setup-Remote আবার চালান।"
+msgstr "Sign-in is incomplete. Run Setup-Remote again."
+
+msgid "লাভ থেকে বাজেট বরাদ্দ"
+msgstr "Allocate a budget from profit"
+
+msgid "লাভ-ক্ষতি ও নগদ প্রবাহ"
+msgstr "Profit and loss and cash flow"
+
+msgid "লাভের টাকার পরিকল্পনা"
+msgstr "Plan how to use profit"
+
+msgid "লাভের পরবর্তী ব্যবহার ঠিক করুন"
+msgstr "Plan your next use of profit"
+
+msgid "লাভের বরাদ্দ"
+msgstr "Profit allocation"
+
+msgid "লাভের বরাদ্দ থেকে ব্যবহার"
+msgstr "Use profit allocation"
+
+msgid "লাভের ব্যবহার"
+msgstr "Profit Usage"
+
+msgid "লেনদেনের ধরন"
+msgstr "Transaction type"
+
+msgid "লেনদেনের লেজার"
+msgstr "Transaction ledger"
+
+msgid "লোকাল সার্ভার · বাংলাদেশ সময়"
+msgstr "Local server · Bangladesh time"
+
+msgid "লোগো"
+msgstr "Logo"
+
+msgid "শিপিং (৳)"
+msgstr "Shipping (৳)"
+
+msgid "শুকানো / রিপ্যাক / উৎপাদন"
+msgstr "Drying / repacking / production"
+
+msgid "শুকানোর পর মোট ওজন (গ্রাম)"
+msgstr "Weight after drying (g)"
+
+msgid "শুধু অপরিশোধিত খরচ বিপরীত করা যাবে। পরিশোধিত খরচে পৃথক সংশোধনী জার্নাল প্রয়োজন।"
+msgstr "Reverse an unpaid expense here. For a paid expense, post a separate adjusting journal."
+
+msgid "শুধু আগে থেকে হাতে থাকা স্টক দিন। নতুন কেনাকাটা Purchase & Import-এ দিন।"
+msgstr "Enter stock you already held at the start. Record new purchases under Purchase & Import."
+
+msgid "শুধু খসড়া অর্ডার কনফার্ম করা যাবে।"
+msgstr "Only draft orders can be confirmed."
+
+msgid "শুরু"
+msgstr "From"
+
+msgid "শুরুর অঙ্ক"
+msgstr "Opening amount"
+
+msgid "শুরুর কোনো পাওনা বা দেনা দেওয়া হয়নি।"
+msgstr "No opening receivables or payables have been entered."
+
+msgid "শুরুর টাকা"
+msgstr "Opening cash"
+
+msgid "শুরুর তারিখ"
+msgstr "Start date"
+
+msgid "শুরুর পরিমাণ (পণ্যের এককে)"
+msgstr "Opening quantity in the product’s unit"
+
+msgid "শুরুর পাওনা / দেনা"
+msgstr "Opening receivables / payables"
+
+msgid "শুরুর পাওনা / দেনা / সম্পদের খাত"
+msgstr "Opening receivable, payable, or asset account"
+
+msgid "শুরুর পাওনা জমা / দেনা পরিশোধ"
+msgstr "Receive / pay an opening balance"
+
+msgid "শুরুর পাওনা, দেনা ও অন্য সম্পদ"
+msgstr "Opening receivables, payables, and other assets"
+
+msgid "শুরুর পাওনা/দেনার সমন্বয় হয়েছে।"
+msgstr "Opening receivable or payable settled."
+
+msgid "শুরুর ব্যালেন্স যোগ হয়েছে; চলতি লাভ পরিবর্তন হয়নি।"
+msgstr "Opening balance recorded. Current profit is unchanged."
+
+msgid "শুরুর স্টক"
+msgstr "Opening stock"
+
+msgid "শুরুর স্টক ও সমপরিমাণ মূলধন যোগ হয়েছে।"
+msgstr "Opening stock and matching capital recorded."
+
+msgid "শুরুর স্টকের প্রকৃত ইউনিট কস্ট দিন।"
+msgstr "Enter the actual unit cost of opening stock."
+
+msgid "শূন্য বা বেশি দিন।"
+msgstr "Enter zero or more."
+
+msgid "শূন্যের বেশি দিন।"
+msgstr "Enter an amount greater than zero."
+
+msgid "শেষ"
+msgstr "To"
+
+msgid "শেষ তারিখ"
+msgstr "End date"
+
+msgid "শেষ তারিখ পর্যন্ত"
+msgstr "Through the end date"
+
+msgid "শেষ তারিখ শুরুর তারিখের পরে হতে হবে।"
+msgstr "The end date must be on or after the start date."
+
+msgid "শেষ তারিখ শুরুর পরে দিন।"
+msgstr "Enter an end date on or after the start date."
+
+msgid "শ্রম (৳)"
+msgstr "Labor (৳)"
+
+msgid "শ্রম/বিদ্যুৎ/অন্যান্য বাকি"
+msgstr "Labor, electricity, and other costs due"
+
+msgid "সংযুক্ত"
+msgstr "Connected"
+
+msgid "সংরক্ষণ করুন"
+msgstr "Save"
+
+msgid "সংরক্ষণ করুন ↗"
+msgstr "Save ↗"
+
+msgid "সংরক্ষণের সময় প্রয়োজনীয় স্টক, টাকা ও হিসাব একসঙ্গে আপডেট হবে।"
+msgstr "Stock, cash, and accounts update together when you save."
+
+msgid "সংরক্ষিত নাম, দাম ও কস্ট"
+msgstr "Names, prices, and costs at the time of the order"
+
+msgid "সংশোধনী জার্নাল"
+msgstr "Adjusting journal"
+
+msgid "সংশোধনী জার্নাল সংরক্ষিত হয়েছে।"
+msgstr "Adjusting journal saved."
+
+msgid "সংশোধনের কারণ"
+msgstr "Reason for correction"
+
+msgid "সংশোধনের কারণ লিখুন।"
+msgstr "Enter a reason for the correction."
+
+msgid "সংশোধনের তারিখ মূল খরচের তারিখের আগে হতে পারে না।"
+msgstr "The correction date cannot precede the original expense date."
+
+msgid "সংশ্লিষ্ট কম্বো"
+msgstr "Related combo"
+
+msgid "সংশ্লিষ্ট পণ্য"
+msgstr "Related product"
+
+msgid "সংস্করণ"
+msgstr "Version"
+
+msgid "সঞ্চিত নিট লাভ"
+msgstr "Cumulative net profit"
+
+msgid "সঞ্চিত লাভ / ক্ষতি"
+msgstr "Retained earnings / losses"
+
+msgid "সঞ্চিত লাভ:"
+msgstr "Retained earnings:"
+
+msgid "সঠিক কুরিয়ার পেমেন্টের পরিমাণ দিন।"
+msgstr "Enter a valid courier payment amount."
+
+msgid "সঠিক খরচের খাত দিন।"
+msgstr "Select a valid expense account."
+
+msgid "সঠিক টাকার পরিমাণ দিন।"
+msgstr "Enter a valid amount."
+
+msgid "সঠিক তারিখ দিন।"
+msgstr "Enter a valid date."
+
+msgid "সঠিক পেমেন্টের ধরন দিন।"
+msgstr "Select a valid payment type."
+
+msgid "সঠিক মাধ্যম ও বাকি টাকার মধ্যে পরিমাণ দিন।"
+msgstr "Select a valid payment method and enter an amount within the outstanding balance."
+
+msgid "সঠিক লেনদেনের ধরন দিন।"
+msgstr "Select a valid transaction type."
+
+msgid "সঠিক সংখ্যা লিখুন।"
+msgstr "Enter a valid number."
+
+msgid "সঠিক সময়সীমা দিন।"
+msgstr "Enter a valid date range."
+
+msgid "সব অবস্থা"
+msgstr "All statuses"
+
+msgid "সব অর্ডার ↗"
+msgstr "All orders ↗"
+
+msgid "সব খরচ"
+msgstr "All expenses"
+
+msgid "সব খাত"
+msgstr "All accounts"
+
+msgid "সব সময়ের আয় থেকে খরচ বাদে"
+msgstr "All-time income after expenses"
+
+msgid "সব সময়ের খরচ"
+msgstr "All-time spend"
+
+msgid "সমন্বয় হয়েছে"
+msgstr "Settled"
+
+msgid "সমান ডেবিট-ক্রেডিট, যাচাইযোগ্য লেজার ও নগদ প্রবাহ।"
+msgstr "Balanced debits and credits, an auditable ledger, and cash flow."
+
+msgid "সম্পদ"
+msgstr "Asset"
+
+msgid "সম্পদ = দেনা + মূলধন + সঞ্চিত লাভ"
+msgstr "Assets = Liabilities + Capital + Retained earnings"
+
+msgid "সম্পাদনা"
+msgstr "Edit"
+
+msgid "সম্পাদনা ↗"
+msgstr "Edit ↗"
+
+msgid "সম্পূর্ণ"
+msgstr "Complete"
+
+msgid "সম্পূর্ণ ব্যাকআপ"
+msgstr "Full backup"
+
+msgid "সম্পূর্ণ ব্যাকআপ তৈরি করুন। ডাউনলোড করে অন্য ড্রাইভেও রাখতে পারবেন।"
+msgstr "Create a full backup. Download a copy to keep on a separate drive."
+
+msgid "সম্পূর্ণ লেজার ↗"
+msgstr "Full ledger ↗"
+
+msgid "সম্পূর্ণ হিসাব দেখুন ↗"
+msgstr "View accounts ↗"
+
+msgid "সম্পূর্ণ হিসাব।"
+msgstr "See the full picture."
+
+msgid "সময়"
+msgstr "Time"
+
+msgid "সময় / মুদ্রা"
+msgstr "Time zone / currency"
+
+msgid "সময়কাল"
+msgstr "Period"
+
+msgid "সময়মতো, স্বয়ংক্রিয়ভাবে।"
+msgstr "Generated automatically."
+
+msgid "সরবরাহকারী"
+msgstr "Supplier"
+
+msgid "সর্বমোট"
+msgstr "Grand total"
+
+msgid "সর্বশেষ অটো কাজে ত্রুটি হয়েছে। রিপোর্ট অংশ দেখুন।"
+msgstr "The latest scheduled job failed. Check Reports."
+
+msgid "সর্বশেষ ব্যাকআপ:"
+msgstr "Latest backup:"
+
+msgid "সর্বশেষ:"
+msgstr "Updated:"
+
+msgid "সর্বোচ্চ ফেরত:"
+msgstr "Maximum return:"
+
+msgid "সর্বোচ্চ ব্যবহার (শূন্য = সীমাহীন)"
+msgstr "Usage limit (zero means unlimited)"
+
+msgid "সর্বোচ্চ ৩৬৬ দিনের সঠিক সময়সীমা নির্বাচন করুন।"
+msgstr "Select a valid period of up to 366 days."
+
+msgid "সাধারণ Ads খরচ"
+msgstr "General ad spend"
+
+msgid "সাম্প্রতিক অর্ডার"
+msgstr "Recent orders"
+
+msgid "সাম্প্রতিক উৎপাদন"
+msgstr "Recent production"
+
+msgid "সেটআপ বাকি"
+msgstr "Setup pending"
+
+msgid "সেটআপ বাকি / বন্ধ"
+msgstr "Setup needed / inactive"
+
+msgid "সেটিংস"
+msgstr "Settings"
+
+msgid "সেটিংস ও অনুমতি"
+msgstr "Settings and permissions"
+
+msgid "স্টক"
+msgstr "Stock"
+
+msgid "স্টক ড্যামেজ এন্ট্রি নেই।"
+msgstr "No stock damage entries."
+
+msgid "স্টক, পাওনা ও বাকি বিল সংশ্লিষ্ট ফর্ম দিয়েই পরিবর্তন হবে। এই ফর্ম অন্য খাতের প্রয়োজনীয় সংশোধনের জন্য।"
+msgstr "Use the dedicated forms for stock, receivables, and bills. Use this form to adjust other accounts."
+
+msgid "স্টকে নজর রাখুন"
+msgstr "Stock alerts"
+
+msgid "স্টকে ফেরত"
+msgstr "Returned to stock"
+
+msgid "স্টকের একক"
+msgstr "Stock unit"
+
+msgid "স্টকের নষ্ট পণ্য"
+msgstr "Damaged stock"
+
+msgid "স্টকের মূল্য"
+msgstr "Inventory value"
+
+msgid "স্থানান্তরের গন্তব্য"
+msgstr "Transfer destination"
+
+msgid "স্থানীয় ঠিকানা"
+msgstr "Local address"
+
+msgid "স্বতন্ত্র বিজ্ঞাপন খরচের সেকশন"
+msgstr "Dedicated advertising cost tracking"
+
+msgid "স্বীকৃত খরচ ও সংশোধনীসহ"
+msgstr "Includes recognized costs and adjustments"
+
+msgid "হাতে টাকা"
+msgstr "Cash and bank balance"
+
+msgid "হিসাব"
+msgstr "Accounts"
+
+msgid "হিসাব ও আর্থিক বিবরণী"
+msgstr "Accounts and financial statements"
+
+msgid "হিসাব থাকুক"
+msgstr "Keep your accounts"
+
+msgid "হিসাব শুরুর আগে থেকে থাকা অঙ্ক দিন। স্টক আলাদা “শুরুর স্টক”-এ এবং নগদ “টাকার লেনদেন”-এ দিন।"
+msgstr "Enter balances from before the start date. Record inventory under Opening Stock and cash under Cash Transactions."
+
+msgid "হিসাব শুরুর তারিখ"
+msgstr "Accounting start date"
+
+msgid "হিসাবে যুক্ত"
+msgstr "Posted"
+
+msgid "হিসাবের খাত"
+msgstr "Account"
+
+msgid "হোক পরিষ্কার।"
+msgstr "every sale."
+
+msgid "১ মুদ্রা = কত BDT"
+msgstr "1 unit of purchase currency in BDT"
+
+msgid "১৫ দিন"
+msgstr "15 days"
+
+msgid "১৫ দিন + মাস শেষে Excel"
+msgstr "Half-month and month-end Excel"
+
+msgid "১৫ দিনের ও মাসিক Excel, সম্পূর্ণ ব্যাকআপ এবং কাজের অবস্থা।"
+msgstr "Half-month and monthly Excel reports, full backups, and job status."
+
+msgid "১৫ দিনের ও মাসিক রিপোর্ট।"
+msgstr "Half-month and monthly reports."
+
+msgid "১৬ তারিখ · ০০:১০"
+msgstr "16th · 00:10"
+
+msgid "১–১৫, ১৬–মাসের শেষ এবং পুরো মাসের Excel। PC বন্ধ থাকলে পরেরবার চালু হলে বাদ পড়া রিপোর্ট তৈরি হবে।"
+msgstr "Excel reports for days 1–15, days 16 through month-end, and the full month. Missed reports run the next time the PC starts."
+
+msgid "১–১৫, ১৬–শেষ এবং পুরো মাসের রিপোর্ট।"
+msgstr "Reports for days 1–15, days 16 through month-end, and the full month."
+
+msgid "৭ দিন"
+msgstr "7 days"
+
+msgid "← আগের"
+msgstr "← Previous"
+
+msgid "＋ অর্ডার তৈরি করুন"
+msgstr "＋ Create order"
+
+msgid "＋ উৎপাদন / রিপ্যাক"
+msgstr "＋ Production / repacking"
+
+msgid "＋ কম্বো"
+msgstr "＋ Combo"
+
+msgid "＋ ক্যাম্পেইন"
+msgstr "＋ Campaign"
+
+msgid "＋ জমা / রিফান্ড"
+msgstr "＋ Payment / refund"
+
+msgid "＋ টাকার লেনদেন"
+msgstr "＋ Cash transaction"
+
+msgid "＋ নতুন অর্ডার"
+msgstr "＋ New order"
+
+msgid "＋ নতুন পণ্য"
+msgstr "＋ New product"
+
+msgid "＋ ব্যবহারকারী"
+msgstr "＋ User"
+
+msgid "＋ লাভ থেকে বরাদ্দ"
+msgstr "＋ Allocate profit"
+
+msgid "＋ শুরুর স্টক"
+msgstr "＋ Opening stock"
+
+msgid "＋ সম্পূর্ণ ব্যাকআপ"
+msgstr "＋ Full backup"
+
+msgid "＋ স্টক ড্যামেজ"
+msgstr "＋ Stock damage"
+
+msgid "🚚 ফ্রি ডেলিভারি"
+msgstr "🚚 Free delivery"
+
+msgid "Admin হিসেবে অনুমোদন করুন"
+msgstr "Approve as Admin"
+
+msgid "অনুমোদন বাকি"
+msgstr "Pending approval"
+
+msgid "অ্যাকাউন্ট খুলুন"
+msgstr "Sign up"
+
+msgid "অ্যাকাউন্ট তৈরি হয়েছে। Owner অনুমোদন দিলে লগইন করতে পারবেন।"
+msgstr "Account created. You can sign in once the Owner approves it."
+
+msgid "আগেই অ্যাকাউন্ট আছে?"
+msgstr "Already have an account?"
+
+msgid "এই অ্যাকাউন্টটি আগে Admin হিসেবে অনুমোদন করুন।"
+msgstr "Approve this account as Admin first."
+
+msgid "এই অ্যাকাউন্টের অনুমোদন বাকি নেই।"
+msgstr "This account is not pending approval."
+
+msgid "এই ইউজারনেমটি ইতিমধ্যে ব্যবহৃত হচ্ছে।"
+msgstr "This username is already taken."
+
+msgid "নিজের অ্যাকাউন্ট খুলুন। Owner অনুমোদন দিলে স্টোর Admin হিসেবে লগইন করতে পারবেন।"
+msgstr "Create your own account. Once the Owner approves it, you can sign in as a store Admin."
+
+msgid "স্টোর Admin অ্যাকাউন্ট অনুমোদিত হয়েছে।"
+msgstr "Store Admin account approved."
+
+msgid "স্টোরের জন্য নতুন অ্যাকাউন্ট লাগবে?"
+msgstr "Need a store account?"
+
+msgid "Admin-এর অনুমতি হালনাগাদ হয়েছে।"
+msgstr "Admin access updated."
+
+msgid "এই কাজের জন্য পূর্ণ অনুমতি প্রয়োজন।"
+msgstr "This action requires full access."
+
+msgid "এই সময়ের হিসাব বন্ধ। পূর্ণ অনুমতি থাকলে কারণ দিয়ে সময়টি খুলতে পারবেন।"
+msgstr "This period is closed. A user with full access can reopen it with a reason."
+
+msgid "পূর্ণ অনুমতি দিন"
+msgstr "Grant full access"
+
+msgid "পূর্ণ অনুমতি প্রত্যাহার করুন"
+msgstr "Remove full access"
+
+msgid "পূর্ণ অনুমতিসহ Admin"
+msgstr "Admin · Full access"
+
+msgid "পূর্ণ অনুমতিসহ Admin হিসাব সংশোধন, শুরুর স্টক ও ব্যালেন্স, মাস বন্ধ বা খোলা এবং প্রতিষ্ঠানের তথ্য সম্পাদনা করতে পারবেন।"
+msgstr "Admins with full access can adjust accounts, enter opening stock and balances, close or reopen a month, and edit company details."
+
+msgid "শুধু অনুমোদিত Admin-এর অনুমতি বদলানো যাবে।"
+msgstr "You can change access only for an approved Admin."
+
+msgid "Easy Bite সার্ভার চালু হয়নি। Start.bat চালিয়ে দেখুন।"
+msgstr "The Easy Bite server did not start. Run Start.bat."
+
+msgid "Easy Bite সার্ভার পুনরায় চালু হচ্ছে"
+msgstr "Restarting the Easy Bite server"

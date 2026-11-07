@@ -1,0 +1,42 @@
+{% load i18n %}
+<tbody>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.first_name|default:'—' }}</td>
+    <td>{{ u.username }}</td>
+    {% if u.profile.role == 'pending' %}
+    <td>Admin</td>
+    <td><span class="badge draft">{% translate 'অনুমোদন বাকি' %}</span></td>
+    <td>
+      <form method="post" action="{% url 'user_approve' u.pk %}">
+        {% csrf_token %}
+        <button class="button outline small-button" type="submit">{% translate 'Admin হিসেবে অনুমোদন করুন' %}</button>
+      </form>
+    </td>
+    {% else %}
+    <td>{% if u.is_superuser %}Owner{% else %}{{ u.profile.get_role_display }}{% endif %}</td>
+    <td>{% if u.is_active %}{% translate 'চালু' %}{% else %}{% translate 'বন্ধ' %}{% endif %}</td>
+    <td>
+      {% if not u.is_superuser %}
+      {% if u.profile.role == 'admin' or u.profile.role == 'admin_full' %}
+      <form method="post" action="{% url 'user_access_level' u.pk %}">
+        {% csrf_token %}
+        {% if u.profile.role == 'admin_full' %}
+        <button class="link-button" type="submit" name="level" value="standard">{% translate 'পূর্ণ অনুমতি প্রত্যাহার করুন' %}</button>
+        {% else %}
+        <button class="link-button" type="submit" name="level" value="full">{% translate 'পূর্ণ অনুমতি দিন' %}</button>
+        {% endif %}
+      </form>
+      {% endif %}
+      {% endif %}
+      {% if u.pk != user.pk %}
+      <form method="post" action="{% url 'user_toggle' u.pk %}">
+        {% csrf_token %}
+        <button class="link-button" type="submit">{% if u.is_active %}{% translate 'বন্ধ করুন' %}{% else %}{% translate 'চালু করুন' %}{% endif %}</button>
+      </form>
+      {% endif %}
+    </td>
+    {% endif %}
+  </tr>
+  {% endfor %}
+</tbody>
