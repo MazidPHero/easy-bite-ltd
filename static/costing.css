@@ -39,7 +39,13 @@
 .costing-table .costing-name input { text-align: left; }
 .costing-name input + input { margin-top: 4px; }
 .costing-cell-label { display: none; }
-.costing-remove .button { padding: 6px; font-size: 11px; }
+.costing-product-tools, .costing-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.costing-product-tools .button, .costing-save { min-height: 38px; }
+.costing-row-actions { margin-top: 6px; }
+.costing-row-actions .button { min-height: 32px; padding: 4px 8px; font-size: 11px; }
+.costing-row-actions .costing-delete { background: #fff1ee; color: #9b332c; }
+.costing-row-actions .costing-delete:hover { background: #fbe0dc; color: #7a231d; }
+.costing-row-warning { color: #962f29; font-weight: 600; margin-top: 5px; }
 .costing-empty { padding: 0 20px 18px; }
 
 @container (max-width: 1060px) {
@@ -61,8 +67,8 @@
   .costing-table input { text-align: left; min-height: 40px; }
   .costing-cell-label { display: block; color: var(--muted); margin-bottom: 2px; }
   .costing-table [data-row-value] { font-weight: 650; }
-  .costing-remove { grid-column: 1 / -1; }
-  .costing-remove .button { min-height: 36px; padding-inline: 12px; }
+  .costing-row-actions, .costing-row-warning { grid-column: 1 / -1; }
+  .costing-row-actions .button { min-height: 40px; padding-inline: 12px; }
 }
 
 @container (max-width: 700px) {

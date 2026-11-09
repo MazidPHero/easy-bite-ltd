@@ -9,6 +9,8 @@
   const rows = sheet.querySelector("[data-costing-rows]");
   const template = document.querySelector("#costing-row");
   const status = document.querySelector("#costing-status");
+  const productStatus = sheet.querySelector("[data-costing-product-status]");
+  const saveButtons = sheet.querySelectorAll("[data-costing-save]");
   const warning = document.querySelector("#costing-warning");
   const reports = [...document.querySelectorAll("[data-costing-report]")];
   const add = sheet.querySelector("[data-costing-add]");
@@ -21,6 +23,12 @@
   let busy = false;
   let conflict = false;
   let timer;
+  let focusError = false;
+
+  function setStatus(message) {
+    status.textContent = message;
+    if (productStatus) productStatus.textContent = message;
+  }
 
   function appendRow(product) {
     const fragment = template.content.cloneNode(true);
@@ -66,6 +74,10 @@
   function showWarning(message = "", field = "") {
     warning.textContent = message;
     warning.hidden = !message;
+    sheet.querySelectorAll("[data-row-warning]").forEach(note => {
+      note.hidden = true;
+      note.textContent = "";
+    });
     sheet.querySelectorAll("[aria-invalid]").forEach(input => {
       input.removeAttribute("aria-invalid");
       input.removeAttribute("aria-describedby");
@@ -77,7 +89,24 @@
     if (input) {
       input.setAttribute("aria-invalid", "true");
       input.setAttribute("aria-describedby", warning.id);
+      const note = input.closest("tr")?.querySelector("[data-row-warning]");
+      if (note) {
+        note.textContent = message;
+        note.hidden = false;
+      }
     }
+    return input;
+  }
+
+  function focusInput(input) {
+    input.scrollIntoView({ block: "center" });
+    input.focus({ preventScroll: true });
+  }
+
+  function editRow(row) {
+    const input = row.querySelector('[data-field="name_bn"]');
+    focusInput(input);
+    input.select();
   }
 
   function showResult(calculated) {
@@ -100,7 +129,7 @@
     const pendingEdits = edits;
     busy = true;
     retry.hidden = true;
-    status.textContent = labels.saving;
+    setStatus(labels.saving);
     try {
       const response = await fetch(sheet.dataset.saveUrl, {
         method: "POST",
@@ -116,7 +145,8 @@
         conflict = true;
         refresh.hidden = false;
         showWarning(labels.conflict);
-        status.textContent = labels.invalid;
+        setStatus(labels.invalid);
+        focusError = false;
         return;
       }
       if (response.ok) {
@@ -127,13 +157,15 @@
       }
       if (pendingEdits !== edits) return;
       showResult(payload.result);
-      showWarning(payload.message || labels[payload.result?.warning], payload.field);
-      status.textContent = response.ok ? labels.saved : labels.invalid;
+      const invalidInput = showWarning(payload.message || labels[payload.result?.warning], payload.field);
+      if (focusError && invalidInput) focusInput(invalidInput);
+      focusError = false;
+      setStatus(response.ok ? labels.saved : labels.invalid);
       setReports(response.ok && !payload.result.warning);
     } catch {
       if (pendingEdits === edits) {
         retry.hidden = false;
-        status.textContent = labels.failed;
+        setStatus(labels.failed);
       }
     } finally {
       busy = false;
@@ -149,7 +181,7 @@
     if (conflict) return;
     retry.hidden = true;
     showWarning();
-    status.textContent = labels.saving;
+    setStatus(labels.saving);
     clearTimeout(timer);
     timer = setTimeout(save, 240);
   }
@@ -168,19 +200,37 @@
   sheet.addEventListener("change", event => {
     if (event.target.matches("[data-field], [data-shipment]")) void save();
   });
+  saveButtons.forEach(button => button.addEventListener("click", () => {
+    if (conflict) {
+      focusInput(refresh);
+      return;
+    }
+    if (edits === savedEdits) {
+      setStatus(labels.saved);
+      return;
+    }
+    focusError = true;
+    void save();
+  }));
   rows.addEventListener("click", event => {
-    const button = event.target.closest("[data-costing-remove]");
-    if (!button) return;
-    const row = button.closest("tr");
+    const editButton = event.target.closest("[data-costing-edit]");
+    if (editButton) {
+      editRow(editButton.closest("tr"));
+      return;
+    }
+    const deleteButton = event.target.closest("[data-costing-remove]");
+    if (!deleteButton || !window.confirm(labels.delete_prompt)) return;
+    const row = deleteButton.closest("tr");
     const focusTarget = row.nextElementSibling || row.previousElementSibling;
     row.remove();
     changed();
-    (focusTarget?.querySelector("[data-costing-remove]") || add).focus();
+    (focusTarget?.querySelector("[data-costing-edit]") || add).focus();
+    void save();
   });
   add.addEventListener("click", () => {
     const row = appendRow({ quantity: 1 });
     changed();
-    row.querySelector("[data-field=name_bn]").focus();
+    editRow(row);
   });
   sheet.querySelector("[data-costing-reset]").addEventListener("click", () => {
     if (!window.confirm(labels.reset_prompt)) return;
