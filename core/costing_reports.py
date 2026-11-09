@@ -18,8 +18,7 @@ from . import costing as c
 
 
 PDF_LOCK = Lock()
-CURRENCY_FORMAT = '"৳"#,##0.00;-"৳"#,##0.00'
-FORMATS = {"money": CURRENCY_FORMAT, "weight": "#,##0.00", "number": "#,##0.####",
+FORMATS = {"weight": "#,##0.00", "number": "#,##0.####",
            "count": "#,##0", "percent": "0.00%"}
 
 
@@ -53,23 +52,25 @@ def header(sheet, values):
     sheet.freeze_panes = "A2"
 
 
-def number(cell, value, kind):
+def number(cell, value, kind, currency_format):
     if value is not None:
         cell.value = int(value) if kind == "count" else float(value)
-    cell.number_format = FORMATS[kind]
+    cell.number_format = currency_format if kind == "money" else FORMATS[kind]
 
 
 def excel_report(context):
     book = Workbook()
     summary = book.active
     english = context["language"] == "en"
+    prefix = "Tk " if english else "৳"
+    currency_format = f'"{prefix}"#,##0.00;-"{prefix}"#,##0.00'
     summary.title = "Summary" if english else "সারাংশ"
     header(summary, (context["labels"]["summary"], "BDT / kg"))
     summary.column_dimensions["A"].width = 36
     summary.column_dimensions["B"].width = 22
     for index, (label, kind, value) in enumerate(context["metrics"], start=2):
         summary.cell(index, 1, label)
-        number(summary.cell(index, 2), value, kind)
+        number(summary.cell(index, 2), value, kind, currency_format)
     for note in (context["warning"], context["labels"]["profit_hint"] if context["show_profit_hint"] else ""):
         if note:
             summary.append([note])
@@ -89,7 +90,7 @@ def excel_report(context):
                 cell.value = value
                 cell.data_type = "s"  # Treat even names beginning with "=" as literal text.
             else:
-                number(cell, value, kind)
+                number(cell, value, kind, currency_format)
     products.auto_filter.ref = products.dimensions
     output = io.BytesIO()
     book.save(output)

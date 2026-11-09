@@ -3,7 +3,7 @@
 {% load static bite l10n %}
 
 {% block head_extra %}
-<link rel="stylesheet" href="{% static 'costing.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'costing.css' %}?v=5">
 {% endblock %}
 
 {% block heading_actions %}
@@ -66,10 +66,13 @@
 
     <section class="panel costing-panel costing-profit-panel" aria-labelledby="costing-profit-title">
       <h2 id="costing-profit-title">{{ labels.profits }}</h2>
+      <div class="costing-profit-visual" data-profit-visual aria-hidden="true" hidden>
+        <canvas></canvas>
+      </div>
       <dl class="costing-profit-chart" aria-label="{{ labels.profit_comparison }}">
         {% for key, label_key in profit_amounts %}
-        <div>
-          <dt>{{ labels|getitem:label_key }}</dt>
+        <div data-profit-item="{{ key }}">
+          <dt><span class="costing-chart-key" aria-hidden="true"></span>{{ labels|getitem:label_key }}</dt>
           <dd data-costing-value="{{ key }}">{{ state.result.summary|getitem:key }}</dd>
           <dd class="costing-chart-track" data-profit-bar="{{ key }}" aria-hidden="true" hidden></dd>
         </div>
@@ -82,7 +85,6 @@
           <dd class="costing-chart-track" data-profit-bar="margin" aria-hidden="true" hidden></dd>
         </div>
       </dl>
-      <p class="costing-margin-formula small">{{ labels.margin_formula }}</p>
       <p class="muted small" data-costing-profit-hint{% if state.result.prices_complete %} hidden{% endif %}>{{ labels.profit_hint }}</p>
     </section>
   </div>
@@ -129,7 +131,10 @@
           <td data-label="{{ label }}">
             <span class="costing-cell-label" aria-hidden="true">{{ label }}</span>
             {% if key == "quantity" or key == "weight" or key == "buy" or key == "sell" %}
-            <input type="text" data-field="{{ key }}" inputmode="{% if kind == 'count' %}numeric{% else %}decimal{% endif %}" maxlength="{% if kind == 'count' %}6{% else %}14{% endif %}" aria-label="{{ label }}" {% if key == "sell" %}placeholder="—"{% endif %} {% if not editable %}readonly{% endif %}>
+            <div class="costing-unit-input">
+              <input type="text" data-field="{{ key }}" inputmode="{% if kind == 'count' %}numeric{% else %}decimal{% endif %}" maxlength="{% if kind == 'count' %}6{% else %}14{% endif %}" aria-label="{{ label }}" {% if key == "sell" %}placeholder="—"{% endif %} {% if not editable %}readonly{% endif %}>
+              <span aria-hidden="true">{{ input_units|getitem:key }}</span>
+            </div>
             {% else %}
             <span data-row-value="{{ key }}">—</span>
             {% endif %}
@@ -143,5 +148,6 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script defer src="{% static 'costing.js' %}?v=4"></script>
+<script defer src="{% static 'costing.js' %}?v=5"></script>
+<script type="module" src="{% static 'costing-profit-visual.mjs' %}?v=1"></script>
 {% endblock %}

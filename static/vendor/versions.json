@@ -6,5 +6,11 @@
   "htmx.org": {
     "version": "2.0.11",
     "sha256": "d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717"
+  },
+  "three": {
+    "version": "0.187.0",
+    "source": "https://registry.npmjs.org/three/-/three-0.187.0.tgz",
+    "build": "esbuild 0.28.2, bundled ESM, minified",
+    "sha256": "ea0b317604d082b1393cb2bbe5c6e5f97884a3b66eaa55cf55d89104f8779a2a"
   }
 }

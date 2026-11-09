@@ -36,6 +36,10 @@ def costing(request):
         "active": "costing", "title": labels["title"], "subtitle": labels["subtitle"],
         "labels": labels, "editable": role(request.user) in WRITE_ROLES,
         "columns": c.PRODUCT_FIELDS,
+        "input_units": {
+            "quantity": labels["packet_unit"], "weight": labels["gram_unit"],
+            "buy": labels["currency"], "sell": labels["currency"],
+        },
         "metrics": c.SUMMARY_METRICS, "shipping_metrics": c.SHIPPING_METRICS,
         "profit_amounts": (("landed", "profit_cost"), ("sales", "sales"), ("profit", "profit")),
         "state": {"data": data, "revision": revision, "default": c.default_data(),

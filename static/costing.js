@@ -127,18 +127,23 @@
     bar.classList.toggle("is-loss", value < 0);
   }
 
-  function drawProfitChart(values) {
+  function drawProfitChart(values, pending) {
     const amounts = amountBars.map(bar => values?.[bar.dataset.profitBar]).filter(Number.isFinite);
     const lower = Math.min(0, ...amounts);
     const upper = Math.max(0, ...amounts);
-    amountBars.forEach(bar => drawBar(bar, values?.[bar.dataset.profitBar], lower, upper));
+    amountBars.forEach(bar => {
+      const value = values?.[bar.dataset.profitBar];
+      drawBar(bar, value, lower, upper);
+      bar.closest("[data-profit-item]").classList.toggle("is-loss", value < 0);
+    });
 
     const margin = values?.margin;
     const limit = Math.max(1, Math.abs(margin ?? 0));
     drawBar(marginBar, margin, -limit, limit);
+    sheet.dispatchEvent(new CustomEvent("costing:profit-chart", { detail: { values, pending } }));
   }
 
-  function showResult(calculated) {
+  function showResult(calculated, pending = false) {
     sheet.querySelectorAll("[data-costing-value]").forEach(output => {
       output.textContent = calculated?.summary[output.dataset.costingValue] ?? "—";
       output.classList.toggle("negative", output.textContent.startsWith("−"));
@@ -149,7 +154,7 @@
         output.classList.toggle("negative", output.textContent.startsWith("−"));
       });
     });
-    drawProfitChart(calculated?.profit_chart);
+    drawProfitChart(calculated?.profit_chart, pending);
     profitHint.hidden = !calculated || calculated.prices_complete || !rows.children.length;
   }
 
@@ -207,7 +212,7 @@
     clearCardSaveStatus();
     edits += 1;
     updateControls();
-    showResult(null);
+    showResult(null, true);
     setReports(false);
     if (conflict) return;
     retry.hidden = true;

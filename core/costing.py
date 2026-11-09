@@ -23,7 +23,10 @@ LABELS = {
     "average": ("প্যাকেটপ্রতি গড় কস্ট", "Average cost per packet"),
     "shipment": ("শিপমেন্টের তথ্য", "Shipment inputs"),
     "cartons": ("কার্টনের সংখ্যা", "Number of cartons"),
-    "rate": ("শিপিং রেট (৳/কেজি)", "Shipping rate (৳/kg)"),
+    "rate": ("শিপিং রেট (৳/কেজি)", "Shipping rate (Tk/kg)"),
+    "currency": ("৳", "Tk"),
+    "packet_unit": ("প্যাকেট", "pkts"),
+    "gram_unit": ("গ্রাম", "g"),
     "breakdown": ("শিপিং খরচের হিসাব", "Shipping cost breakdown"),
     "net_shipping": ("পণ্যের ওজনের শিপিং", "Product weight shipping"),
     "packaging_shipping": ("প্যাকেজিংয়ের শিপিং", "Packaging shipping"),
@@ -31,7 +34,6 @@ LABELS = {
     "profits": ("সম্ভাব্য লাভ", "Projected profit"),
     "profit_cost": ("মোট খরচ", "Total cost"),
     "profit_comparison": ("খরচ, বিক্রয় ও লাভের তুলনা", "Cost, sales and profit comparison"),
-    "margin_formula": ("মোট লাভ ÷ মোট বিক্রয় × ১০০", "Total profit ÷ total sales × 100"),
     "sales": ("মোট বিক্রয়মূল্য", "Total sales revenue"),
     "profit": ("মোট লাভ", "Total profit"),
     "margin": ("লাভের মার্জিন", "Profit margin"),
@@ -256,7 +258,9 @@ def display(value, kind, labels):
     if kind == "number":
         return sign + amount.rstrip("0").rstrip(".")
     if kind == "money":
-        return f"{sign}৳{amount}"
+        currency = labels["currency"]
+        separator = " " if currency == "Tk" else ""
+        return f"{sign}{currency}{separator}{amount}"
     if kind == "weight":
         return f"{sign}{amount} {labels['kg']}"
     return f"{sign}{amount}%"
