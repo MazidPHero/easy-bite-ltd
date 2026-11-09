@@ -3,7 +3,7 @@
 {% load static bite l10n %}
 
 {% block head_extra %}
-<link rel="stylesheet" href="{% static 'costing.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'costing.css' %}?v=3">
 {% endblock %}
 
 {% block heading_actions %}
@@ -90,8 +90,7 @@
       <thead>
         <tr>
           {% for key, kind in columns %}
-            {% if key == "name_bn" %}<th scope="col">{{ labels.name_bn }} / {{ labels.name_en }}</th>
-            {% elif key != "name_en" %}<th scope="col">{{ labels|getitem:key }}</th>{% endif %}
+          <th scope="col">{{ labels|getitem:key }}</th>
           {% endfor %}
         </tr>
       </thead>
@@ -101,10 +100,11 @@
     <template id="costing-row">
       <tr>
         <td class="costing-name">
-          <input type="text" maxlength="120" data-field="name_bn" aria-label="{{ labels.name_bn }}" placeholder="{{ labels.name_bn }}" {% if not editable %}readonly{% endif %}>
-          <input type="text" maxlength="120" data-field="name_en" aria-label="{{ labels.name_en }}" placeholder="{{ labels.name_en }}" {% if not editable %}readonly{% endif %}>
+          <span class="costing-cell-label" aria-hidden="true">{{ labels.name }}</span>
+          <input type="text" maxlength="120" data-field="name" dir="auto" aria-label="{{ labels.name }}" {% if not editable %}readonly{% endif %}>
           {% if editable %}
           <div class="costing-row-actions">
+            <button type="button" class="button primary costing-save" data-costing-save>{{ labels.save }}</button>
             <button type="button" class="button secondary" data-costing-edit>{{ labels.edit }}</button>
             <button type="button" class="button secondary costing-delete" data-costing-remove>{{ labels.delete }}</button>
           </div>
@@ -131,5 +131,5 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script defer src="{% static 'costing.js' %}?v=2"></script>
+<script defer src="{% static 'costing.js' %}?v=3"></script>
 {% endblock %}

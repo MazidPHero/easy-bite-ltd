@@ -117,22 +117,44 @@ class CostingViewsTests(TestCase):
         self.assertEqual(self.save(c.default_data(), saved.json()["revision"]).status_code, 403)
         self.assertEqual(Product.objects.count(), original_products)
 
+    def test_legacy_and_single_name_sheets_keep_the_entered_script(self):
+        data = c.default_data()
+        bangla = data["products"][0].pop("name")
+        data["products"][0].update(name_bn=bangla, name_en="Mix Fruits")
+        data["products"][1].pop("name")
+        data["products"][1].update(name_bn="", name_en="Mixed Vegetables")
+        CostingSheet.objects.create(pk=1, data=data, revision=3)
+        self.client.force_login(self.owner)
+
+        for language in ("en", "bn"):
+            self.client.cookies["esay_language"] = language
+            page = self.client.get(reverse("costing"))
+            self.assertContains(page, 'data-field="name"', count=1)
+            self.assertNotContains(page, 'data-field="name_en"')
+            products = page.context["state"]["data"]["products"]
+            self.assertEqual([row["name"] for row in products[:2]], [bangla, "Mixed Vegetables"])
+
+        data["products"][0] = {"name": "Mix Fruits মিক্স", "quantity": 60, "weight": "50", "buy": "86"}
+        response = self.save(data, 3)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(CostingSheet.objects.get().data["products"][0]["name"], "Mix Fruits মিক্স")
+
     def test_exports_require_login_and_export_numeric_cells(self):
         excel = reverse("costing_report", args=["excel"])
         self.assertRedirects(self.client.get(excel), f"/login/?next={excel}", fetch_redirect_response=False)
         self.client.force_login(self.owner)
         self.client.cookies["esay_language"] = "en"
         data = c.default_data()
-        data["products"][0]["name_en"] = "=1+1"
+        data["products"][0]["name"] = "=1+1"
         self.assertEqual(self.save(data, 0).status_code, 200)
         response = self.client.get(excel)
         self.assertEqual(response.status_code, 200)
         book = load_workbook(io.BytesIO(b"".join(response.streaming_content)))
         self.assertEqual(book["Summary"]["B9"].value, 27560)
         self.assertEqual(book["Summary"]["B10"].value, 172.25)
-        self.assertEqual(book["Products"]["I2"].value, 10920)
-        self.assertEqual(book["Products"]["B2"].value, "=1+1")
-        self.assertEqual(book["Products"]["B2"].data_type, "s")
+        self.assertEqual(book["Products"]["H2"].value, 10920)
+        self.assertEqual(book["Products"]["A2"].value, "=1+1")
+        self.assertEqual(book["Products"]["A2"].data_type, "s")
         report = self.client.get(reverse("costing_report", args=["print"]))
         self.assertContains(report, "৳27,560.00")
         self.assertContains(report, "৳10,920.00")

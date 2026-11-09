@@ -35,8 +35,7 @@ LABELS = {
     "profit_hint": ("সারাংশে মোট লাভ দেখতে সব পণ্যের বিক্রয়দর দিন।",
                     "Enter a selling price for each product to see overall profit."),
     "products": ("পণ্যভিত্তিক কস্টিং", "Product costing breakdown"),
-    "name_bn": ("বাংলা নাম", "Bangla name"),
-    "name_en": ("English নাম", "English name"),
+    "name": ("পণ্যের নাম", "Product name"),
     "quantity": ("পরিমাণ (প্যাকেট)", "Quantity (packets)"),
     "weight": ("নিট ওজন (গ্রাম/প্যাকেট)", "Net weight (g/packet)"),
     "buy": ("ক্রয়দর / প্যাকেট", "Buying price / packet"),
@@ -74,7 +73,7 @@ LABELS = {
                "Changes could not be saved. Check your connection and try again."),
     "no_pdf": ("PDF তৈরি করা যায়নি। প্রিন্ট রিপোর্ট থেকে Save as PDF বেছে নিন।",
                "PDF could not be generated. Open the print report and choose Save as PDF."),
-    "name_error": ("অন্তত একটি ভাষায় পণ্যের নাম দিন।", "Enter a product name in at least one language."),
+    "name_error": ("পণ্যের নাম দিন (সর্বোচ্চ ১২০ অক্ষর)।", "Enter a product name (up to 120 characters)."),
     "number_error": ("ঘরটিতে সঠিক ধনাত্মক বা শূন্য মান দিন।", "Enter a valid non-negative value for this field."),
     "quantity_error": ("প্যাকেটের পরিমাণ ১ থেকে ৯৯৯৯৯৯-এর মধ্যে পূর্ণসংখ্যা দিন।",
                        "Enter a whole packet quantity between 1 and 999,999."),
@@ -96,7 +95,7 @@ SUMMARY_METRICS = (
 SHIPPING_METRICS = (("net_shipping", "money"), ("packaging_shipping", "money"), ("share", "money"))
 PROFIT_METRICS = (("sales", "money"), ("profit", "money"), ("margin", "percent"))
 PRODUCT_FIELDS = (
-    ("name_bn", "name"), ("name_en", "name"), ("quantity", "count"), ("weight", "number"),
+    ("name", "name"), ("quantity", "count"), ("weight", "number"),
     ("buy", "money"), ("product_ship", "money"), ("pack_ship", "money"), ("unit_cost", "money"),
     ("total_cost", "money"), ("sell", "money"), ("unit_profit", "money"), ("total_profit", "money"),
     ("margin", "percent"),
@@ -111,12 +110,12 @@ def default_data():
     return {
         "cartons": 3, "gross_kg": "11.5", "rate": "1200",
         "products": [
-            {"name_bn": bn, "name_en": en, "quantity": count, "weight": weight, "buy": "86", "sell": None}
-            for bn, en, count, weight in [
-                ("মিক্স ফ্রুটস", "Mix Fruits", 60, "50"),
-                ("মিক্স ফ্রুটস ও ভেজিটেবলস", "Mix Fruits & Vegetables", 30, "60"),
-                ("ঢেঁড়স চিপস", "Vendi Chips", 30, "30"),
-                ("স্ট্রবেরি", "Strawberry", 40, "25"),
+            {"name": name, "quantity": count, "weight": weight, "buy": "86", "sell": None}
+            for name, count, weight in [
+                ("মিক্স ফ্রুটস", 60, "50"),
+                ("মিক্স ফ্রুটস ও ভেজিটেবলস", 30, "60"),
+                ("ঢেঁড়স চিপস", 30, "30"),
+                ("স্ট্রবেরি", 40, "25"),
             ]
         ],
     }
@@ -146,6 +145,25 @@ def parse_number(value, field, *, whole=False, optional=False, minimum=0):
     return normalized.rstrip("0").rstrip(".") if "." in normalized else normalized
 
 
+def parse_name(value, field, *, optional=False):
+    if not isinstance(value, str) or len(value) > 120 or re.search(r"[\x00-\x1f\x7f]", value):
+        raise InvalidInputs(field, "name_error")
+    name = value.strip()
+    if not name and not optional:
+        raise InvalidInputs(field, "name_error")
+    return name
+
+
+def product_name(item, prefix):
+    if "name" in item:
+        return parse_name(item["name"], prefix + "name")
+
+    # Older saved sheets and tabs can still use the two original fields.
+    bangla = parse_name(item.get("name_bn", ""), prefix + "name_bn", optional=True)
+    english = parse_name(item.get("name_en", ""), prefix + "name_en", optional=True)
+    return parse_name(bangla or english, prefix + "name_bn")
+
+
 def validate(data):
     if not isinstance(data, dict):
         raise InvalidInputs("")
@@ -162,16 +180,8 @@ def validate(data):
         prefix = f"products.{index}."
         if not isinstance(item, dict):
             raise InvalidInputs("products")
-        names = {}
-        for key in ("name_bn", "name_en"):
-            name = item.get(key, "")
-            if not isinstance(name, str) or len(name) > 120 or re.search(r"[\x00-\x1f\x7f]", name):
-                raise InvalidInputs(prefix + key, "name_error")
-            names[key] = name.strip()
-        if not any(names.values()):
-            raise InvalidInputs(prefix + "name_bn", "name_error")
         cleaned["products"].append({
-            **names,
+            "name": product_name(item, prefix),
             "quantity": parse_number(item.get("quantity"), prefix + "quantity", whole=True, minimum=1),
             "weight": parse_number(item.get("weight"), prefix + "weight"),
             "buy": parse_number(item.get("buy"), prefix + "buy"),

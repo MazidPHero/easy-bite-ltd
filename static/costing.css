@@ -37,7 +37,6 @@
 .costing-table td:last-child { padding-right: 8px; }
 .costing-table input { text-align: right; padding-inline: 5px; }
 .costing-table .costing-name input { text-align: left; }
-.costing-name input + input { margin-top: 4px; }
 .costing-cell-label { display: none; }
 .costing-product-tools, .costing-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .costing-product-tools .button, .costing-save { min-height: 38px; }
@@ -62,12 +61,10 @@
   .costing-table td, .costing-table td:first-child {
     display: block; min-width: 0; padding: 4px; border: 0; text-align: left;
   }
-  .costing-table .costing-name { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .costing-name input + input { margin-top: 0; }
+  .costing-table .costing-name { grid-column: 1 / -1; }
   .costing-table input { text-align: left; min-height: 40px; }
   .costing-cell-label { display: block; color: var(--muted); margin-bottom: 2px; }
   .costing-table [data-row-value] { font-weight: 650; }
-  .costing-row-actions, .costing-row-warning { grid-column: 1 / -1; }
   .costing-row-actions .button { min-height: 40px; padding-inline: 12px; }
 }
 
@@ -77,7 +74,6 @@
   .costing-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .costing-summary .kpi { padding: 11px; }
   .costing-summary .kpi:last-child { grid-column: 1 / -1; }
-  .costing-table .costing-name { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 700px) {

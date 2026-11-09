@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 def worksheet():
     sheet = CostingSheet.objects.filter(pk=1).first()
-    return (sheet.data, sheet.revision) if sheet else (c.default_data(), 0)
+    return (c.validate(sheet.data), sheet.revision) if sheet else (c.default_data(), 0)
 
 
 @require_safe

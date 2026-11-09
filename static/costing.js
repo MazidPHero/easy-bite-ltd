@@ -10,7 +10,6 @@
   const template = document.querySelector("#costing-row");
   const status = document.querySelector("#costing-status");
   const productStatus = sheet.querySelector("[data-costing-product-status]");
-  const saveButtons = sheet.querySelectorAll("[data-costing-save]");
   const warning = document.querySelector("#costing-warning");
   const reports = [...document.querySelectorAll("[data-costing-report]")];
   const add = sheet.querySelector("[data-costing-add]");
@@ -24,10 +23,17 @@
   let conflict = false;
   let timer;
   let focusError = false;
+  let cardSaveButton;
 
   function setStatus(message) {
     status.textContent = message;
     if (productStatus) productStatus.textContent = message;
+    if (cardSaveButton && message === labels.saved) cardSaveButton.textContent = labels.saved;
+  }
+
+  function clearCardSaveStatus() {
+    if (cardSaveButton) cardSaveButton.textContent = labels.save;
+    cardSaveButton = null;
   }
 
   function appendRow(product) {
@@ -104,7 +110,7 @@
   }
 
   function editRow(row) {
-    const input = row.querySelector('[data-field="name_bn"]');
+    const input = row.querySelector('[data-field="name"]');
     focusInput(input);
     input.select();
   }
@@ -174,6 +180,7 @@
   }
 
   function changed() {
+    clearCardSaveStatus();
     edits += 1;
     updateControls();
     showResult(null);
@@ -200,18 +207,22 @@
   sheet.addEventListener("change", event => {
     if (event.target.matches("[data-field], [data-shipment]")) void save();
   });
-  saveButtons.forEach(button => button.addEventListener("click", () => {
+  sheet.addEventListener("click", event => {
+    const button = event.target.closest("[data-costing-save]");
+    if (!button) return;
     if (conflict) {
       focusInput(refresh);
       return;
     }
+    clearCardSaveStatus();
+    if (button.closest("tr")) cardSaveButton = button;
     if (edits === savedEdits) {
       setStatus(labels.saved);
       return;
     }
     focusError = true;
     void save();
-  }));
+  });
   rows.addEventListener("click", event => {
     const editButton = event.target.closest("[data-costing-edit]");
     if (editButton) {
