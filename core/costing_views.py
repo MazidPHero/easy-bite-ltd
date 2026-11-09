@@ -36,7 +36,8 @@ def costing(request):
         "active": "costing", "title": labels["title"], "subtitle": labels["subtitle"],
         "labels": labels, "editable": role(request.user) in WRITE_ROLES,
         "columns": c.PRODUCT_FIELDS,
-        "metrics": c.SUMMARY_METRICS, "shipping_metrics": c.SHIPPING_METRICS, "profit_metrics": c.PROFIT_METRICS,
+        "metrics": c.SUMMARY_METRICS, "shipping_metrics": c.SHIPPING_METRICS,
+        "profit_amounts": (("landed", "profit_cost"), ("sales", "sales"), ("profit", "profit")),
         "state": {"data": data, "revision": revision, "default": c.default_data(),
                   "limit": c.MAX_PRODUCTS, "labels": labels, "result": c.present(c.calculate(data), labels)},
     })

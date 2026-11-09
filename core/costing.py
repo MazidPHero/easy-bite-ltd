@@ -29,6 +29,9 @@ LABELS = {
     "packaging_shipping": ("প্যাকেজিংয়ের শিপিং", "Packaging shipping"),
     "share": ("প্যাকেটপ্রতি প্যাকেজিং শিপিং", "Packaging shipping per packet"),
     "profits": ("সম্ভাব্য লাভ", "Projected profit"),
+    "profit_cost": ("মোট খরচ", "Total cost"),
+    "profit_comparison": ("খরচ, বিক্রয় ও লাভের তুলনা", "Cost, sales and profit comparison"),
+    "margin_formula": ("মোট লাভ ÷ মোট বিক্রয় × ১০০", "Total profit ÷ total sales × 100"),
     "sales": ("মোট বিক্রয়মূল্য", "Total sales revenue"),
     "profit": ("মোট লাভ", "Total profit"),
     "margin": ("লাভের মার্জিন", "Profit margin"),
@@ -262,8 +265,11 @@ def display(value, kind, labels):
 def present(result, labels):
     kinds = dict(SUMMARY_METRICS + SHIPPING_METRICS + PROFIT_METRICS)
     fields = dict(PRODUCT_FIELDS)
+    summary = result["summary"]
+    chart_values = {key: summary[key] for key in ("landed", "sales", "profit", "margin")}
     return {
-        "summary": {key: display(value, kinds[key], labels) for key, value in result["summary"].items()},
+        "summary": {key: display(value, kinds[key], labels) for key, value in summary.items()},
+        "profit_chart": {key: float(value) if value is not None else None for key, value in chart_values.items()},
         "rows": [{key: display(value, fields[key], labels) for key, value in row.items()} for row in result["rows"]],
         "warning": result["warning"],
         "prices_complete": result["prices_complete"],

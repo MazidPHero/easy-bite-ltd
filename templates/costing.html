@@ -3,7 +3,7 @@
 {% load static bite l10n %}
 
 {% block head_extra %}
-<link rel="stylesheet" href="{% static 'costing.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'costing.css' %}?v=4">
 {% endblock %}
 
 {% block heading_actions %}
@@ -64,14 +64,26 @@
       <p class="muted small">{{ labels.equal_share }}</p>
     </section>
 
-    <section class="panel costing-panel" aria-labelledby="costing-profit-title">
+    <section class="panel costing-panel costing-profit-panel" aria-labelledby="costing-profit-title">
       <h2 id="costing-profit-title">{{ labels.profits }}</h2>
-      <dl class="costing-breakdown">
-        {% for key, kind in profit_metrics %}
-        <div><dt>{{ labels|getitem:key }}</dt><dd data-costing-value="{{ key }}">{{ state.result.summary|getitem:key }}</dd></div>
+      <dl class="costing-profit-chart" aria-label="{{ labels.profit_comparison }}">
+        {% for key, label_key in profit_amounts %}
+        <div>
+          <dt>{{ labels|getitem:label_key }}</dt>
+          <dd data-costing-value="{{ key }}">{{ state.result.summary|getitem:key }}</dd>
+          <dd class="costing-chart-track" data-profit-bar="{{ key }}" aria-hidden="true" hidden></dd>
+        </div>
         {% endfor %}
       </dl>
-      <p class="muted small" data-costing-profit-hint>{{ labels.profit_hint }}</p>
+      <dl class="costing-profit-margin">
+        <div>
+          <dt>{{ labels.margin }}</dt>
+          <dd data-costing-value="margin">{{ state.result.summary.margin }}</dd>
+          <dd class="costing-chart-track" data-profit-bar="margin" aria-hidden="true" hidden></dd>
+        </div>
+      </dl>
+      <p class="costing-margin-formula small">{{ labels.margin_formula }}</p>
+      <p class="muted small" data-costing-profit-hint{% if state.result.prices_complete %} hidden{% endif %}>{{ labels.profit_hint }}</p>
     </section>
   </div>
 
@@ -131,5 +143,5 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script defer src="{% static 'costing.js' %}?v=3"></script>
+<script defer src="{% static 'costing.js' %}?v=4"></script>
 {% endblock %}

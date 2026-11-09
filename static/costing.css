@@ -1,4 +1,8 @@
 
+.costing,
+.page-heading:has(.costing-actions) {
+  font-family: "Times New Roman", Bite, "Nirmala UI", serif;
+}
 .costing { container-type: inline-size; }
 .costing [hidden] { display: none !important; }
 .costing-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -28,6 +32,57 @@
 .costing-breakdown { display: grid; gap: 0; margin: 0; }
 .costing-breakdown div { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .costing-breakdown dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.costing-profit-panel { border-top: 3px solid var(--green); }
+.costing-profit-chart, .costing-profit-margin { margin: 0; }
+.costing-profit-chart > div,
+.costing-profit-margin > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 3px 10px;
+}
+.costing-profit-chart > div + div { margin-top: 8px; }
+.costing-profit-chart dd, .costing-profit-margin dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.costing-profit-margin {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #eef7f1;
+}
+.costing-profit-margin dt, .costing-profit-margin [data-costing-value] { color: var(--green-dark); font-weight: 700; }
+.costing-profit-margin [data-costing-value] { font-size: 18px; }
+.costing-chart-track {
+  --chart-color: #1f7758;
+  position: relative;
+  grid-column: 1 / -1;
+  height: 7px;
+  border-radius: 4px;
+  background: #dfeae3;
+  overflow: hidden;
+}
+.costing-chart-track[data-profit-bar="landed"] { --chart-color: #597285; }
+.costing-chart-track[data-profit-bar="sales"] { --chart-color: #399580; }
+.costing-chart-track.is-loss { --chart-color: #b13e34; }
+.costing-chart-track::before,
+.costing-chart-track::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.costing-chart-track::before {
+  left: var(--chart-start);
+  width: var(--chart-width);
+  background: var(--chart-color);
+}
+.costing-chart-track::after { left: var(--chart-zero); width: 1px; background: #3f5d51; }
+.costing-profit-panel .costing-margin-formula { margin-top: 5px; color: #456157; }
 .costing-items { margin-top: 16px; overflow: hidden; }
 .costing-items .panel-heading { gap: 12px; }
 .costing-table { width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
