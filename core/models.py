@@ -6,6 +6,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from .costing import default_data
+
 ZERO = Decimal('0')
 DEFAULT_COMPANY_NAME = 'Easy Bite Ltd'
 
@@ -17,6 +19,12 @@ class Company(models.Model):
     start_date = models.DateField(default=timezone.localdate)
     setup_complete = models.BooleanField(default=False)
     def __str__(self): return self.name
+
+class CostingSheet(models.Model):
+    data = models.JSONField(default=default_data)
+    revision = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
 
 class Profile(models.Model):
     ADMIN = 'admin'

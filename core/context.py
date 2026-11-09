@@ -1,4 +1,5 @@
 from django.utils.translation import gettext_lazy as _
+from .costing import LABELS as COSTING_LABELS
 from .models import DEFAULT_COMPANY_NAME, Company, Profile
 from .services import FULL_ACCESS_ROLES, role
 from django.conf import settings
@@ -7,10 +8,15 @@ NAV=[('dashboard',_('ড্যাশবোর্ড'),'Overview','dashboard'),('
 def brand(request):
     current_role = role(request.user) if request.user.is_authenticated else None
     company = Company.objects.first()
+    nav = NAV.copy()
+    bangla, english = COSTING_LABELS['title']
+    label = english if getattr(request, 'LANGUAGE_CODE', 'bn') == 'en' else bangla
+    purchase_index = next(index for index, item in enumerate(nav) if item[0] == 'purchases')
+    nav.insert(purchase_index + 1, ('costing', label, english, 'accounts'))
     return {
         'company': company,
         'company_name': company.name if company else DEFAULT_COMPANY_NAME,
-        'nav': NAV,
+        'nav': nav,
         'user_role': current_role,
         'user_role_label': dict(Profile.ROLES).get(current_role),
         'has_full_access': current_role in FULL_ACCESS_ROLES,

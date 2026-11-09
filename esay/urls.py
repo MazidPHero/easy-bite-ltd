@@ -1,9 +1,12 @@
 from django.contrib.auth import views as auth
 from django.urls import path
 from django.views.i18n import set_language
-from core import views as v
+from core import costing_views, views as v
 
 urlpatterns=[
+    path('costing/', costing_views.costing, name='costing'),
+    path('costing/save/', costing_views.save_costing, name='costing_save'),
+    path('costing/report/<str:kind>/', costing_views.costing_report, name='costing_report'),
     path('health/',v.health,name='health'),path('setup/',v.setup,name='setup'),
     path('login/',auth.LoginView.as_view(template_name='login.html', redirect_authenticated_user=True),name='login'),
     path('signup/', v.signup, name='signup'),

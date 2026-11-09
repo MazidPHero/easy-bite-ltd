@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+{% load static bite l10n %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'costing.css' %}?v=1">
+{% endblock %}
+
+{% block heading_actions %}
+<div class="button-group costing-actions no-print">
+  <a class="button secondary" data-costing-report href="{% url 'costing_report' 'excel' %}">{{ labels.excel }}</a>
+  <a class="button secondary" data-costing-report href="{% url 'costing_report' 'pdf' %}" target="_blank" rel="noopener">{{ labels.pdf }}</a>
+  <a class="button secondary" data-costing-report href="{% url 'costing_report' 'print' %}" target="_blank" rel="noopener">{{ labels.print }}</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="costing" data-costing data-save-url="{% url 'costing_save' %}" data-editable="{{ editable|yesno:'true,false' }}">
+  {{ state|json_script:"costing-state" }}
+  {% csrf_token %}
+  <div class="costing-status-row">
+    <p id="costing-status" role="status" aria-live="polite">{% if editable %}{{ labels.autosave }}{% else %}{{ labels.readonly }}{% endif %}</p>
+    {% if editable %}
+    <button class="button secondary" type="button" data-costing-retry hidden>{{ labels.retry }}</button>
+    <button class="button secondary" type="button" data-costing-refresh hidden>{{ labels.refresh }}</button>
+    <button class="button secondary" type="button" data-costing-reset>{{ labels.reset }}</button>
+    {% endif %}
+  </div>
+  <p class="notice error" id="costing-warning" role="alert" hidden></p>
+  <section class="costing-summary" aria-label="{{ labels.summary }}">
+    {% for key, kind in metrics %}
+    <div class="kpi {% if key == 'landed' %}green{% endif %}">
+      <div class="kpi-label">{{ labels|getitem:key }}</div>
+      <strong data-costing-value="{{ key }}">{{ state.result.summary|getitem:key }}</strong>
+    </div>
+    {% endfor %}
+  </section>
+
+  <div class="costing-details">
+    <section class="panel costing-panel" aria-labelledby="costing-shipment-title">
+      <h2 id="costing-shipment-title">{{ labels.shipment }}</h2>
+      <div class="costing-shipment">
+        <label>{{ labels.cartons }}
+          <input type="text" inputmode="numeric" data-shipment="cartons" maxlength="6" value="{{ state.data.cartons|unlocalize }}" {% if not editable %}readonly{% endif %}>
+        </label>
+        <label>{{ labels.gross_kg }} ({{ labels.kg }})
+          <input type="text" inputmode="decimal" data-shipment="gross_kg" maxlength="14" value="{{ state.data.gross_kg }}" {% if not editable %}readonly{% endif %}>
+        </label>
+        <label>{{ labels.rate }}
+          <input type="text" inputmode="decimal" data-shipment="rate" maxlength="14" value="{{ state.data.rate }}" {% if not editable %}readonly{% endif %}>
+        </label>
+      </div>
+      {% if editable %}<p class="muted small">{{ labels.precision_hint }}</p>{% endif %}
+    </section>
+
+    <section class="panel costing-panel" aria-labelledby="costing-shipping-title">
+      <h2 id="costing-shipping-title">{{ labels.breakdown }}</h2>
+      <dl class="costing-breakdown">
+        {% for key, kind in shipping_metrics %}
+        <div><dt>{{ labels|getitem:key }}</dt><dd data-costing-value="{{ key }}">{{ state.result.summary|getitem:key }}</dd></div>
+        {% endfor %}
+      </dl>
+      <p class="muted small">{{ labels.equal_share }}</p>
+    </section>
+
+    <section class="panel costing-panel" aria-labelledby="costing-profit-title">
+      <h2 id="costing-profit-title">{{ labels.profits }}</h2>
+      <dl class="costing-breakdown">
+        {% for key, kind in profit_metrics %}
+        <div><dt>{{ labels|getitem:key }}</dt><dd data-costing-value="{{ key }}">{{ state.result.summary|getitem:key }}</dd></div>
+        {% endfor %}
+      </dl>
+      <p class="muted small" data-costing-profit-hint>{{ labels.profit_hint }}</p>
+    </section>
+  </div>
+
+  <section class="panel costing-items" aria-labelledby="costing-products-title">
+    <div class="panel-heading">
+      <h2 id="costing-products-title">{{ labels.products }}</h2>
+      {% if editable %}<button class="button primary" type="button" data-costing-add>＋ {{ labels.add }}</button>{% endif %}
+    </div>
+    <table class="costing-table">
+      <thead>
+        <tr>
+          {% for key, kind in columns %}
+            {% if key == "name_bn" %}<th scope="col">{{ labels.name_bn }} / {{ labels.name_en }}</th>
+            {% elif key != "name_en" %}<th scope="col">{{ labels|getitem:key }}</th>{% endif %}
+          {% endfor %}
+          {% if editable %}<th scope="col">{{ labels.action }}</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody data-costing-rows></tbody>
+    </table>
+    <p class="costing-empty muted" data-costing-empty hidden>{{ labels.empty }}</p>
+    <template id="costing-row">
+      <tr>
+        <td class="costing-name">
+          <input type="text" maxlength="120" data-field="name_bn" aria-label="{{ labels.name_bn }}" placeholder="{{ labels.name_bn }}" {% if not editable %}readonly{% endif %}>
+          <input type="text" maxlength="120" data-field="name_en" aria-label="{{ labels.name_en }}" placeholder="{{ labels.name_en }}" {% if not editable %}readonly{% endif %}>
+        </td>
+        {% for key, kind in columns %}
+          {% if kind != "name" %}
+          {% with label=labels|getitem:key %}
+          <td data-label="{{ label }}">
+            <span class="costing-cell-label" aria-hidden="true">{{ label }}</span>
+            {% if key == "quantity" or key == "weight" or key == "buy" or key == "sell" %}
+            <input type="text" data-field="{{ key }}" inputmode="{% if kind == 'count' %}numeric{% else %}decimal{% endif %}" maxlength="{% if kind == 'count' %}6{% else %}14{% endif %}" aria-label="{{ label }}" {% if key == "sell" %}placeholder="—"{% endif %} {% if not editable %}readonly{% endif %}>
+            {% else %}
+            <span data-row-value="{{ key }}">—</span>
+            {% endif %}
+          </td>
+          {% endwith %}
+          {% endif %}
+        {% endfor %}
+        {% if editable %}
+        <td class="costing-remove"><button type="button" class="button secondary" data-costing-remove>{{ labels.remove }}</button></td>
+        {% endif %}
+      </tr>
+    </template>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script defer src="{% static 'costing.js' %}?v=1"></script>
+{% endblock %}

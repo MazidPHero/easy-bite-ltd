@@ -1,0 +1,139 @@
+
+import io
+from fractions import Fraction
+
+from django.contrib.auth import get_user_model
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
+from openpyxl import load_workbook
+
+from . import costing as c
+from .models import Company, CostingSheet, Product
+
+
+class CalculationTests(SimpleTestCase):
+    def test_default_shipment_and_unit_breakdown(self):
+        result = c.calculate(c.validate(c.default_data()))
+        expected = {
+            "product_count": 4, "packets": 160, "net_kg": Fraction("6.7"),
+            "packaging_kg": Fraction("4.8"), "gross_kg": Fraction("11.5"),
+            "purchase": 13760, "net_shipping": 8040, "packaging_shipping": 5760,
+            "shipping": 13800, "share": 36, "landed": 27560, "average": Fraction("172.25"),
+            "sales": None, "profit": None, "margin": None,
+        }
+        self.assertEqual(result["summary"], expected)
+        self.assertEqual(
+            [(row["product_ship"], row["pack_ship"], row["unit_cost"], row["total_cost"])
+             for row in result["rows"]],
+            [(60, 36, 182, 10920), (72, 36, 194, 5820), (36, 36, 158, 4740), (30, 36, 152, 6080)],
+        )
+
+    def test_fractional_shipping_and_revenue_weighted_margin(self):
+        data = c.default_data()
+        data.update(gross_kg="0.004", rate="1000")
+        data["products"] = [
+            {**data["products"][0], "quantity": 1, "weight": "1", "buy": "1", "sell": "4"},
+            {**data["products"][1], "quantity": 2, "weight": "1", "buy": "2", "sell": "6"},
+        ]
+        result = c.calculate(c.validate(data))
+        summary = result["summary"]
+        self.assertEqual(summary["share"], Fraction(1, 3))
+        self.assertEqual(summary["landed"], 9)
+        self.assertEqual(sum(row["total_cost"] for row in result["rows"]), 9)
+        self.assertEqual(summary["sales"], 16)
+        self.assertEqual(summary["profit"], 7)
+        self.assertEqual(summary["margin"], Fraction(7, 16))
+        self.assertEqual(result["rows"][1]["total_profit"], Fraction(16, 3))
+        self.assertEqual(c.present(result, c.labels_for("en"))["summary"]["margin"], "43.75%")
+
+    def test_blank_prices_zero_revenue_and_negative_packaging(self):
+        data = c.default_data()
+        data["products"][0]["sell"] = "230.25"
+        result = c.calculate(c.validate(data))
+        self.assertEqual(result["rows"][0]["unit_profit"], Fraction("48.25"))
+        self.assertEqual(result["rows"][0]["total_profit"], 2895)
+        self.assertIsNone(result["summary"]["profit"])
+        for row in data["products"]:
+            row["sell"] = "0"
+        result = c.calculate(c.validate(data))
+        self.assertEqual(result["summary"]["profit"], -27560)
+        self.assertIsNone(result["summary"]["margin"])
+        data["gross_kg"] = "6.6999"
+        result = c.calculate(c.validate(data))
+        self.assertEqual(result["warning"], "negative")
+        self.assertEqual(result["summary"]["packaging_kg"], Fraction("-0.0001"))
+        self.assertIsNone(result["summary"]["landed"])
+        self.assertIsNone(result["rows"][0]["total_profit"])
+
+    def test_validation_and_empty_sheet(self):
+        data = c.default_data()
+        data["products"][0]["sell"] = "২৩০.২৫"
+        self.assertEqual(c.validate(data)["products"][0]["sell"], "230.25")
+        for value in ("-1", "NaN", "1e2", "1.12345"):
+            data["products"][0]["buy"] = value
+            with self.assertRaises(c.InvalidInputs):
+                c.validate(data)
+        data["products"] = []
+        result = c.calculate(c.validate(data))
+        self.assertEqual(result["warning"], "empty")
+        self.assertEqual(result["summary"]["packets"], 0)
+        self.assertIsNone(result["summary"]["average"])
+
+
+class CostingViewsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        users = get_user_model().objects
+        cls.owner = users.create_user("costing-owner", is_superuser=True)
+        cls.viewer = users.create_user("costing-viewer")
+        Company.objects.get_or_create(pk=1)
+
+    def save(self, data, revision):
+        return self.client.post(reverse("costing_save"), {"revision": revision, "data": data},
+                                content_type="application/json")
+
+    def test_saved_edit_is_shared_and_cannot_overwrite_newer_revision(self):
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(reverse("costing")), "৳27,560.00")
+        self.assertFalse(CostingSheet.objects.exists())
+        original_products = Product.objects.count()
+        data = c.default_data()
+        data["products"][0]["sell"] = "230.25"
+        saved = self.save(data, 0)
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(saved.json()["result"]["rows"][0]["total_profit"], "৳2,895.00")
+        self.assertEqual(self.save(c.default_data(), 0).status_code, 409)
+        data["gross_kg"] = "6"
+        invalid = self.save(data, saved.json()["revision"])
+        self.assertEqual(invalid.status_code, 400)
+        self.assertEqual(invalid.json()["result"]["warning"], "negative")
+        self.assertEqual(CostingSheet.objects.get().data["gross_kg"], "11.5")
+
+        self.client.force_login(self.viewer)
+        self.client.cookies["esay_language"] = "en"
+        page = self.client.get(reverse("costing"))
+        self.assertContains(page, "Product Costing &amp; Shipping")
+        self.assertContains(page, '"sell": "230.25"')
+        self.assertEqual(self.save(c.default_data(), saved.json()["revision"]).status_code, 403)
+        self.assertEqual(Product.objects.count(), original_products)
+
+    def test_exports_require_login_and_export_numeric_cells(self):
+        excel = reverse("costing_report", args=["excel"])
+        self.assertRedirects(self.client.get(excel), f"/login/?next={excel}", fetch_redirect_response=False)
+        self.client.force_login(self.owner)
+        self.client.cookies["esay_language"] = "en"
+        data = c.default_data()
+        data["products"][0]["name_en"] = "=1+1"
+        self.assertEqual(self.save(data, 0).status_code, 200)
+        response = self.client.get(excel)
+        self.assertEqual(response.status_code, 200)
+        book = load_workbook(io.BytesIO(b"".join(response.streaming_content)))
+        self.assertEqual(book["Summary"]["B9"].value, 27560)
+        self.assertEqual(book["Summary"]["B10"].value, 172.25)
+        self.assertEqual(book["Products"]["I2"].value, 10920)
+        self.assertEqual(book["Products"]["B2"].value, "=1+1")
+        self.assertEqual(book["Products"]["B2"].data_type, "s")
+        report = self.client.get(reverse("costing_report", args=["print"]))
+        self.assertContains(report, "৳27,560.00")
+        self.assertContains(report, "৳10,920.00")
+        self.assertContains(report, "Print report")
