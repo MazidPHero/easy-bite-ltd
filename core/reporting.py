@@ -140,7 +140,10 @@ def backup(kind='manual',today=None):
     with tempfile.TemporaryDirectory(prefix='backup-',dir=settings.BASE_DIR/'data') as temp:
         temp=Path(temp);dump=temp/'database.dump'
         cmd=[str(settings.BASE_DIR/'runtime/pgsql/bin/pg_dump.exe'),*pg_args(),'-Fc','--no-owner','--no-privileges','-f',str(dump),settings.DATABASES['default']['NAME']]
-        subprocess.run(cmd,env=pg_environment(),check=True,capture_output=True,timeout=300)
+        subprocess.run(
+            cmd, env=pg_environment(), check=True, capture_output=True, timeout=300,
+            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
+        )
         company=Company.objects.first()
         manifest={'format':1,'company':company.name if company else DEFAULT_COMPANY_NAME,'date':str(today),'kind':kind,'database_sha256':hashlib.sha256(dump.read_bytes()).hexdigest(),'media':{}}
         with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED) as z:

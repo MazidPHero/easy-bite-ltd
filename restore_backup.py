@@ -34,7 +34,7 @@ try:
                     target.parent.mkdir(parents=True,exist_ok=True)
                     with archive.open(info) as source,target.open('wb') as destination: shutil.copyfileobj(source,destination)
         connections.close_all()
-        subprocess.run([str(BASE/'runtime/pgsql/bin/pg_restore.exe'),*pg_args(),'--clean','--if-exists','--no-owner','--no-privileges','--single-transaction','-d',settings.DATABASES['default']['NAME'],str(temporary/'database.dump')],env=pg_environment(),check=True,capture_output=True,timeout=600)
+        subprocess.run([str(BASE/'runtime/pgsql/bin/pg_restore.exe'),*pg_args(),'--clean','--if-exists','--no-owner','--no-privileges','--single-transaction','-d',settings.DATABASES['default']['NAME'],str(temporary/'database.dump')],env=pg_environment(),check=True,capture_output=True,timeout=600,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         old_media=within(BASE/'data'/('media-before-restore-'+datetime.now().strftime('%Y%m%d%H%M%S')),BASE/'data')
         media=within(settings.MEDIA_ROOT,BASE)
         if media.exists(): media.replace(old_media)
