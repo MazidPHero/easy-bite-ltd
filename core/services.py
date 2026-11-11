@@ -262,7 +262,7 @@ def create_order(user, header, lines, combos, token):
     snapshots=[]; combo_records=[]; free=False
     for combo_id, count, gift in combos:
         combo=Combo.objects.select_for_update().get(pk=combo_id)
-        snapshots.extend(combo_lines(combo,count,gift))
+        snapshots.extend({**line, 'combo_index': len(combo_records)} for line in combo_lines(combo,count,gift))
         combo_records.append((combo,int(count)))
         free=free or combo.free_delivery
     for row in lines:
@@ -281,10 +281,12 @@ def create_order(user, header, lines, combos, token):
     if free and delivery: require(header.get('override_reason'), _('ফ্রি ডেলিভারি পরিবর্তনের কারণ লিখুন।'))
     number=f'EB-{header["date"]:%y%m%d}-{uuid.uuid4().hex[:6].upper()}'
     order=Order.objects.create(token=token,number=number,date=header['date'],customer=header['customer'],phone=header['phone'],address=header['address'],courier=header.get('courier',''),cod=header.get('cod',True),delivery_charge=delivery,courier_cost=header.get('courier_cost'),parcel_cost=money(header.get('parcel_cost',0)),cod_fee=money(header.get('cod_fee',0)),discount=discount,override_reason=header.get('override_reason',''),delivery_override=header.get('delivery_override',False),notes=header.get('notes',''),actor=user)
+    entries = [OrderCombo.objects.create(order=order, combo=combo, quantity=count)
+               for combo, count in combo_records]
     for row in snapshots:
         p=row['product']
-        OrderLine.objects.create(order=order,product=p,name=p.name,sku=p.sku,pack_size=p.pack_size,quantity=row['quantity'],unit_price=row['price'],discount=row.get('discount',0),net=row['net'],gift=row['gift'],combo_name=row.get('combo_name',''))
-    for combo,count in combo_records: OrderCombo.objects.create(order=order,combo=combo,quantity=count)
+        entry = entries[row['combo_index']] if 'combo_index' in row else None
+        OrderLine.objects.create(order=order,product=p,name=p.name,sku=p.sku,pack_size=p.pack_size,quantity=row['quantity'],unit_price=row['price'],discount=row.get('discount',0),net=row['net'],gift=row['gift'],combo_name=row.get('combo_name',''),order_combo=entry)
     audit(user,'create_order',order)
     return order
 

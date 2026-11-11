@@ -277,6 +277,7 @@ class OrderCombo(models.Model):
 
 class OrderLine(models.Model):
     order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name='items')
+    order_combo = models.ForeignKey(OrderCombo, on_delete=models.PROTECT, null=True, blank=True)
     product = models.ForeignKey(Product, on_delete=models.PROTECT)
     name = models.CharField(max_length=200)
     sku = models.CharField(max_length=40)

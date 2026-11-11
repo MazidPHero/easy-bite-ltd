@@ -1,1 +1,100 @@
-{% load i18n %}{% load static bite %}<!doctype html><html lang="{{ request.LANGUAGE_CODE|default:'bn' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title }}</title><link rel="stylesheet" href="{% static 'app.css' %}"><style>body{background:#fff}.invoice{max-width:860px;margin:40px auto;padding:35px}.invoice-header{display:flex;justify-content:space-between;gap:30px;border-bottom:2px solid #155b44;padding-bottom:20px}.invoice h1{font-size:27px;color:#155b44}.invoice h2{margin-top:22px}.invoice table{margin:25px 0}.invoice-totals{margin-left:auto;max-width:350px}.invoice-note{margin-top:35px;color:#7a877f;font-size:12px}.invoice-controls{display:flex;justify-content:flex-end;gap:10px;margin-bottom:20px}@media(max-width:600px){.invoice{margin:0;padding:20px}.invoice-header{flex-wrap:wrap}.invoice-header p{font-size:12px}.invoice table{font-size:10px}.invoice td,.invoice th{padding:10px 6px}}@media print{.invoice{margin:0;padding:0;max-width:none}.invoice-controls{display:none}}</style></head><body><article class="invoice"><div class="invoice-controls no-print">{% include 'partials/language.html' %}<a class="button outline" href="{% url 'order_detail' order.pk %}">{% translate 'অর্ডারে ফিরুন' %}</a><button class="button primary" onclick="window.print()">{% translate 'প্রিন্ট / PDF' %}</button></div><header class="invoice-header"><div><h1>{{ company.name }}</h1><p>{{ company.phone }}</p><p>{{ company.address|linebreaksbr }}</p></div><div><div class="eyebrow">INVOICE</div><strong>{{ order.number }}</strong><p>{{ order.date|date:'j F Y' }}</p><span class="badge">{{ order.get_state_display }}</span></div></header><h2>{{ order.customer }}</h2><p>{{ order.phone }}</p><p>{{ order.address|linebreaksbr }}</p><table><thead><tr><th>{% translate 'পণ্য' %}</th><th>{% translate 'পরিমাণ' %}</th><th>{% translate 'দর' %}</th><th>{% translate 'ছাড়' %}</th><th class="right">{% translate 'মোট' %}</th></tr></thead><tbody>{% for x in order.items.all %}<tr><td>{{ x.name }}<small class="block muted">{{ x.pack_size }}{% if x.gift %} {% translate '· ফ্রি গিফট' %}{% endif %}</small></td><td>{{ x.quantity|qty }}</td><td>{{ x.unit_price|taka }}</td><td>{{ x.discount|taka }}</td><td class="right">{{ x.net|taka }}</td></tr>{% endfor %}</tbody></table><div class="invoice-totals"><div class="summary-line"><span>{% translate 'পণ্যের মোট' %}</span><strong>{{ order.goods_total|taka }}</strong></div><div class="summary-line"><span>{% translate 'ডেলিভারি চার্জ' %}</span><strong>{{ order.delivery_charge|taka }}</strong></div><div class="summary-line total"><span>{% translate 'সর্বমোট' %}</span><strong>{{ order.total|taka }}</strong></div>{% if order.returned_revenue %}<div class="summary-line"><span>{% translate 'ফেরতের সমন্বয়' %}</span><strong>{{ order.returned_revenue|taka }}</strong></div>{% endif %}<div class="summary-line"><span>{% translate 'নেট জমা' %}</span><strong>{{ order.collected|taka }}</strong></div><div class="summary-line"><span>{% translate 'বাকি (+) / রিফান্ড (−)' %}</span><strong>{{ order.outstanding|taka }}</strong></div></div><p class="invoice-note">{{ order.courier }}{% if order.tracking %} · {{ order.tracking }}{% endif %}<br>{% blocktranslate with name=company.name %}{{ name }}-এর সঙ্গে থাকার জন্য ধন্যবাদ।{% endblocktranslate %}</p></article></body></html>
+{% load static bite %}
+<!doctype html>
+<html lang="{{ request.LANGUAGE_CODE|default:'bn' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <link rel="stylesheet" href="{% static 'order-slip.css' %}?v=1">
+</head>
+<body class="slip-body">
+  <main class="slip-page">
+    <nav class="slip-controls no-print" aria-label="{{ ui.slip }}">
+      {% include "partials/language.html" %}
+      <a class="button outline" href="{% url 'order_detail' order.pk %}">← {{ ui.back }}</a>
+      <button type="button" class="button primary" id="print-slip">{{ ui.print }}</button>
+    </nav>
+    <article class="sales-slip" aria-labelledby="slip-title">
+      <header class="slip-header">
+        <div>
+          <p class="slip-brand">{{ company_name }}</p>
+          <h1 id="slip-title">{{ ui.slip }}</h1>
+          <dl class="slip-order-facts">
+            <div><dt>{{ ui.order_no }}</dt><dd><strong>{{ order.number }}</strong></dd></div>
+            <div><dt>{{ ui.type }}</dt><dd>{{ order_kind }}</dd></div>
+          </dl>
+          <p class="slip-meta">{{ order.date|date:"j M Y" }} · {% if order.state == "draft" %}{{ ui.draft }}{% else %}{{ order.get_state_display }}{% endif %}</p>
+        </div>
+        <figure class="slip-qr">
+          <img src="{% url 'order_qr' order.pk %}" width="112" height="112" alt="{{ ui.qr }}">
+          <figcaption><strong>{{ order.number }}</strong><small>{{ ui.staff_qr }}</small></figcaption>
+        </figure>
+      </header>
+
+      <section class="slip-customer" aria-labelledby="slip-customer-title">
+        <h2 id="slip-customer-title">{{ ui.customer }}</h2>
+        <p class="slip-customer-name">{{ order.customer }}</p>
+        <dl class="slip-recipient">
+          <div><dt>{{ ui.phone }}</dt><dd>{{ order.phone }}</dd></div>
+          <div><dt>{{ ui.address }}</dt><dd>{{ order.address|linebreaksbr }}</dd></div>
+          {% if order.courier %}<div><dt>{{ ui.courier }}</dt><dd>{{ order.courier }}</dd></div>{% endif %}
+          {% if order.tracking %}<div><dt>{{ ui.tracking }}</dt><dd>{{ order.tracking }}</dd></div>{% endif %}
+        </dl>
+      </section>
+
+      <section aria-labelledby="slip-items-title">
+        <h2 id="slip-items-title">{{ ui.items }}</h2>
+        <table class="slip-items">
+          <thead><tr>
+            <th scope="col">{{ ui.items }}</th><th scope="col">{{ ui.quantity }}</th>
+            <th scope="col">{{ ui.rate }}</th><th scope="col">{{ ui.line_total }}</th>
+          </tr></thead>
+          {% for combo in combos %}
+          <tbody>
+            <tr class="slip-combo">
+              <th scope="row">{{ combo.name }}</th><td>{{ combo.quantity|default_if_none:"—" }}</td>
+              <td>{% if combo.unit_price is not None %}{{ combo.unit_price|taka }}{% else %}—{% endif %}</td>
+              <td>{{ combo.total|taka }}</td>
+            </tr>
+            <tr class="slip-combo-content"><td colspan="4">
+              <strong>{{ ui.combo_items }}</strong>
+              <ul>
+                {% for item in combo.lines %}
+                <li>{{ item.name }}{% if item.pack_size %} · {{ item.pack_size }}{% endif %} × {{ item.quantity|qty }}{% if item.gift %} <span class="slip-gift">{{ ui.gift }}</span>{% endif %}</li>
+                {% endfor %}
+              </ul>
+            </td></tr>
+          </tbody>
+          {% endfor %}
+          {% if singles %}
+          <tbody>
+            {% if combos %}<tr class="slip-section-row"><th scope="rowgroup" colspan="4">{{ ui.extras }}</th></tr>{% endif %}
+            {% for item in singles %}
+            <tr>
+              <th scope="row">{{ item.name }}{% if item.pack_size %}<small>{{ item.pack_size }}</small>{% endif %}{% if item.gift %} <span class="slip-gift">{{ ui.gift }}</span>{% endif %}</th>
+              <td>{{ item.quantity|qty }}</td><td>{{ item.unit_price|taka }}</td><td>{{ item.net|taka }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          {% endif %}
+        </table>
+      </section>
+
+      <section class="slip-totals" aria-label="{{ ui.total }}">
+        <dl>
+          <div><dt>{{ ui.subtotal }}</dt><dd>{{ subtotal|taka }}</dd></div>
+          {% if discount %}<div><dt>{{ ui.discount }}</dt><dd>−{{ discount|taka }}</dd></div>{% endif %}
+          <div><dt>{{ ui.delivery }}</dt><dd>{% if not order.delivery_charge %}{{ ui.free }} · {% endif %}{{ order.delivery_charge|taka }}</dd></div>
+          <div class="slip-grand-total"><dt>{{ ui.total }}</dt><dd>{{ order.total|taka }}</dd></div>
+          {% if order.returned_revenue %}<div><dt>{{ ui.return_credit }}</dt><dd>−{{ order.returned_revenue|taka }}</dd></div>{% endif %}
+          {% if order.collected %}<div><dt>{{ ui.paid }}</dt><dd>{{ order.collected|taka }}</dd></div>{% endif %}
+        </dl>
+        <div class="slip-collection"><strong>{{ collection.label }}</strong>{% if collection.amount is not None %}<strong>{{ collection.amount|taka }}</strong>{% endif %}</div>
+      </section>
+    </article>
+  </main>
+  <script>document.getElementById('print-slip').addEventListener('click', () => window.print());</script>
+</body>
+</html>

@@ -23,6 +23,8 @@ urlpatterns=[
     path('combos/new/',v.combo_form,name='combo_new'),path('combos/<int:pk>/edit/',v.combo_form,name='combo_edit'),
     path('orders/',v.orders,name='orders'),path('orders/new/',v.order_new,name='order_new'),path('orders/<int:pk>/',v.order_detail,name='order_detail'),path('orders/<int:pk>/state/',v.order_transition,name='order_transition'),path('orders/<int:pk>/payment/',v.order_payment,name='order_payment'),path('orders/<int:pk>/courier/',v.courier_edit,name='courier_edit'),path('orders/<int:pk>/courier-pay/',v.courier_payment,name='courier_payment'),path('orders/<int:pk>/return/',v.order_return,name='order_return'),
     path('purchases/',v.purchases,name='purchases'),path('purchases/new/',v.purchase_new,name='purchase_new'),path('documents/<str:kind>/<int:pk>/',v.document_detail,name='document_detail'),path('documents/<str:kind>/<int:pk>/pay/',v.bill_pay,name='bill_pay'),
+    path('orders/<int:pk>/slip/', v.order_slip, name='order_slip'),
+    path('orders/<int:pk>/qr.svg', v.order_qr, name='order_qr'),
     path('stock/',v.stock,name='stock'),path('stock/opening/',v.opening,name='opening'),path('stock/production/',v.production_new,name='production_new'),
     path('stock/products/<int:pk>/', v.stock_product, name='stock_product'),
     path('ads/',v.expense_list,{'kind':'ads'},name='ads'),path('expenses/',v.expense_list,{'kind':'other'},name='expenses'),path('expenses/<str:kind>/new/',v.expense_new,name='expense_new'),path('expenses/<int:pk>/reverse/',v.expense_reverse,name='expense_reverse'),path('campaigns/new/',v.campaign_form,name='campaign_new'),path('campaigns/<int:pk>/edit/',v.campaign_form,name='campaign_edit'),

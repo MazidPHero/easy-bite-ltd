@@ -18,15 +18,16 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction, connection
-from django.db.models import Q,F,Sum,Count,ProtectedError
+from django.db.models import Q,F,Sum,Count,Prefetch,ProtectedError
 from django.http import JsonResponse,FileResponse,HttpResponse,HttpResponseForbidden
 from django.shortcuts import get_object_or_404,redirect,render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from .models import *
 from . import services as svc
-from . import forms, permissions, team
+from . import forms, order_slips, permissions, team
 from . import stock_tracking as warehouse
 from .analytics import summary,balances,daily_chart,cashflow,account_totals
 from .reporting import export_report,backup,validate_backup
@@ -210,8 +211,9 @@ def orders(request):
     if q: qs=qs.filter(Q(number__icontains=q)|Q(customer__icontains=q)|Q(phone__icontains=q))
     if state: qs=qs.filter(state=state)
     page=Paginator(qs,30).get_page(request.GET.get('page'))
-    rows=[[cell(o.number,url=reverse('order_detail',args=[o.pk])),cell(o.date),cell(o.customer),cell(o.get_state_display(),'badge'),cell(o.total,'money'),cell(o.outstanding,'money'),cell(o.contribution,'money')] for o in page]
-    return listing(request,_('অর্ডার'),_('প্রতি অর্ডারে আইটেম, কুরিয়ার, পেমেন্ট ও প্রকৃত লাভ।'),'orders',[_('অর্ডার'),_('তারিখ'),_('কাস্টমার'),_('অবস্থা'),_('মোট'),_('বাকি / রিফান্ড'),_('অবদান')],rows,[(_('নতুন অর্ডার'),reverse('order_new'))],{'page':page,'states':Order.STATES,'selected_state':state})
+    ui = order_slips.UI
+    rows=[[cell(o.number,url=reverse('order_detail',args=[o.pk])),cell(o.date),cell(o.customer),cell(order_slips.order_type(o.items.all())),cell(o.get_state_display(),'badge'),cell(o.total,'money'),cell(o.outstanding,'money'),cell(o.contribution,'money')] for o in page]
+    return listing(request,ui['sales'],_('প্রতি অর্ডারে আইটেম, কুরিয়ার, পেমেন্ট ও প্রকৃত লাভ।'),'orders',[ui['order_no'],_('তারিখ'),_('কাস্টমার'),ui['type'],_('অবস্থা'),_('মোট'),_('বাকি / রিফান্ড'),_('অবদান')],rows,[(ui['new'],reverse('order_new'))],{'page':page,'states':Order.STATES,'selected_state':state})
 
 @access(write=True, area="orders")
 def order_new(request):
@@ -233,19 +235,47 @@ def order_new(request):
             'cost': str(cost) if cost is not None else None, 'stock': str(product.available_to_sell),
             'unit': product.get_unit_display(),
         }
-    return render(request,'form.html',{'title':_('নতুন অর্ডার'),'active':'orders','form':form,'formsets':[{'formset':items,'title':_('একক / অতিরিক্ত পণ্য'),'button':_('পণ্য যোগ করুন')},{'formset':combos,'title':_('কম্বো ও গিফট'),'button':_('কম্বো যোগ করুন')}],'catalogue':catalogue,'back':reverse('orders'),'description':_('কাস্টমারের ডেলিভারি চার্জ ও নিজের কুরিয়ার খরচ আলাদা দিন। ফ্রি ডেলিভারি কম্বো যোগ করলে কাস্টমারের চার্জ স্বয়ংক্রিয়ভাবে শূন্য হবে।')})
+    return render(request,'form.html',{'title':order_slips.UI['new'],'active':'orders','form':form,'formsets':[{'formset':items,'title':_('একক / অতিরিক্ত পণ্য'),'button':_('পণ্য যোগ করুন')},{'formset':combos,'title':_('কম্বো ও গিফট'),'button':_('কম্বো যোগ করুন')}],'catalogue':catalogue,'back':reverse('orders'),'description':_('কাস্টমারের ডেলিভারি চার্জ ও নিজের কুরিয়ার খরচ আলাদা দিন। ফ্রি ডেলিভারি কম্বো যোগ করলে কাস্টমারের চার্জ স্বয়ংক্রিয়ভাবে শূন্য হবে।')})
 
 @access(area="orders")
 def order_detail(request,pk):
+    if request.GET.get('print')=='1':
+        return order_slip(request, pk)
     obj=get_object_or_404(Order.objects.prefetch_related('items__product__inventory','payments__account','returns__items__line','combos'),pk=pk)
-    if request.GET.get('print')=='1': return render(request,'invoice.html',{'order':obj,'title':'Invoice '+obj.number})
     gifts=sum((x.cost or ZERO for x in obj.items.all() if x.gift),ZERO)
     discounts=sum((x.discount for x in obj.items.all()),ZERO)
     courier_paid=JournalLine.objects.filter(journal__source='courier_payment',journal__source_id=str(obj.pk),account__code='2020').aggregate(v=Sum('debit'))['v'] or ZERO
     courier_due=obj.posted_courier_fees+sum((x.courier_cost for x in obj.returns.all()),ZERO)-obj.courier_withheld-courier_paid
     return_available = obj.state in {"shipped", "delivered", "partial_return"}
     transition_available = obj.state in {"draft", "confirmed", "shipped"}
-    return render(request,'order.html',{'transition_available':transition_available,'return_available':return_available,'title':obj.number,'subtitle':obj.customer+' · '+obj.phone,'active':'orders','order':obj,'gift_cost':gifts,'discount_total':discounts,'subsidy':max((obj.courier_cost or ZERO)-obj.delivery_charge,ZERO),'courier_due':courier_due,'today':timezone.localdate(),'invoice':request.GET.get('print')=='1'})
+    return render(request,'order.html',{'transition_available':transition_available,'return_available':return_available,'title':obj.number,'subtitle':obj.customer+' · '+obj.phone,'active':'orders','order':obj,'gift_cost':gifts,'discount_total':discounts,'subsidy':max((obj.courier_cost or ZERO)-obj.delivery_charge,ZERO),'courier_due':courier_due,'today':timezone.localdate(),'slip_ui':order_slips.UI,'order_kind':order_slips.order_type(obj.items.all())})
+
+
+@require_safe
+@access(area="orders")
+@never_cache
+def order_slip(request, pk):
+    order = get_object_or_404(Order.objects.prefetch_related(
+        Prefetch("items", queryset=OrderLine.objects.order_by("pk")),
+        "combos__combo", "payments", "returns",
+    ), pk=pk)
+    return render(request, "invoice.html", {
+        "order": order, "title": f"{order_slips.UI['slip']} · {order.number}",
+        **order_slips.slip_details(order),
+    })
+
+
+@require_safe
+@access(area="orders")
+@never_cache
+def order_qr(request, pk):
+    import qrcode
+    from qrcode.image.svg import SvgPathFillImage
+
+    order = get_object_or_404(Order.objects.only("pk"), pk=pk)
+    destination = order_slips.qr_destination(request, order, remote_status().get("url"))
+    image = qrcode.make(destination, image_factory=SvgPathFillImage)
+    return HttpResponse(image.to_string(), content_type="image/svg+xml")
 
 @access(write=True, area="orders")
 @require_POST
