@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 from django.forms import formset_factory
 from django.utils import timezone
 from .models import *
+from .permissions import label
 
 class DateInput(forms.DateInput):
     input_type='date'
@@ -150,6 +151,23 @@ class OrderForm(DatedForm):
     address=forms.CharField(label=_('ডেলিভারি ঠিকানা'),widget=forms.Textarea(attrs={'rows':2}))
     courier=forms.CharField(label=_('কুরিয়ারের নাম'),max_length=100,required=False)
     cod=forms.BooleanField(label=_('কুরিয়ার টাকা সংগ্রহ করবে (COD)'),required=False,initial=True)
+    payment_method = forms.ChoiceField(
+        label=label('পেমেন্টের মাধ্যম', 'Payment method'), required=False, initial=Order.PaymentMethod.COD,
+        choices=[
+            (Order.PaymentMethod.COD, label('ক্যাশ অন ডেলিভারি (COD)', 'Cash on delivery (COD)')),
+            (Order.PaymentMethod.BKASH, 'bKash'),
+            (Order.PaymentMethod.NAGAD, 'Nagad'),
+        ],
+    )
+    received_amount = forms.DecimalField(
+        label=label('ইতিমধ্যে পাওয়া টাকা (৳)', 'Amount already received (৳)'),
+        min_value=0, max_digits=14, decimal_places=2, required=False,
+        widget=forms.NumberInput(attrs={'inputmode': 'decimal', 'placeholder': '0.00'}),
+    )
+    payment_reference = forms.CharField(
+        label=label('ট্রানজেকশন আইডি (ঐচ্ছিক)', 'Transaction ID (optional)'),
+        max_length=150, required=False,
+    )
     delivery_charge=forms.DecimalField(label=_('কাস্টমারের ডেলিভারি চার্জ (৳)'),initial=0,min_value=0)
     courier_cost=forms.DecimalField(label=_('আপনার প্রকৃত কুরিয়ার খরচ (খালি = অসম্পূর্ণ)'),required=False,min_value=0)
     parcel_cost=forms.DecimalField(label=_('বাইরের অতিরিক্ত প্যাকেজিং (৳)'),initial=0,min_value=0)
@@ -159,15 +177,42 @@ class OrderForm(DatedForm):
     override_reason=forms.CharField(label=_('দাম/ফ্রি ডেলিভারি পরিবর্তনের কারণ'),required=False)
     notes=forms.CharField(label=_('নোট'),required=False,widget=forms.Textarea(attrs={'rows':2}))
 
+    def clean(self):
+        data = super().clean()
+        method = data.get('payment_method')
+        if method:
+            data['cod'] = method == Order.PaymentMethod.COD
+        if data.get('received_amount') and method not in {Order.PaymentMethod.BKASH, Order.PaymentMethod.NAGAD}:
+            self.add_error('received_amount', label('পাওয়া টাকা লিখতে bKash বা Nagad বেছে নিন।', 'Choose bKash or Nagad to record money received.'))
+        if data.get('payment_reference') and not data.get('received_amount'):
+            self.add_error('received_amount', label('ট্রানজেকশনের পরিমাণ লিখুন।', 'Enter the amount received for this transaction.'))
+        return data
+
 class OrderItemForm(BaseForm):
     product=forms.ModelChoiceField(label=_('পণ্য'),queryset=Product.objects.filter(active=True,kind='finished'))
     quantity=forms.DecimalField(label=_('পরিমাণ'),initial=1,min_value=Decimal('.001'),decimal_places=3,max_digits=14)
     price = forms.DecimalField(
-        label=_('ইউনিট বিক্রয়দর (৳)'), min_value=0, decimal_places=2, max_digits=16,
+        label=_('ইউনিট বিক্রয়দর (৳)'), min_value=0, decimal_places=2, max_digits=16, required=False,
         widget=forms.TextInput(attrs={'inputmode': 'decimal'}),
     )
     discount=forms.DecimalField(label=_('এই আইটেমে মোট ছাড় (৳)'),initial=0,min_value=0)
     gift=forms.BooleanField(label=_('ফ্রি গিফট'),required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['product'].empty_label = label('পণ্য বেছে নিন', 'Select a product')
+
+    def clean(self):
+        data = super().clean()
+        if data.get('gift'):
+            data['price'] = ZERO
+        elif data.get('product') and data.get('price') is None:
+            price = data['product'].selling_price
+            if price is None:
+                self.add_error('price', label('পণ্যের বিক্রয়দর লিখুন।', 'Enter a selling price for this product.'))
+            else:
+                data['price'] = price
+        return data
 
 class OrderComboForm(BaseForm):
     combo=forms.ModelChoiceField(label=_('কম্বো'),queryset=Combo.objects.filter(active=True))

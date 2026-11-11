@@ -279,8 +279,25 @@ def create_order(user, header, lines, combos, token):
     delivery=money(header.get('delivery_charge',0))
     if free and not header.get('delivery_override'): delivery=ZERO
     if free and delivery: require(header.get('override_reason'), _('ফ্রি ডেলিভারি পরিবর্তনের কারণ লিখুন।'))
+    method = header.get('payment_method') or ''
+    require(not method or method in Order.PaymentMethod.values, _('সঠিক পেমেন্টের মাধ্যম নির্বাচন করুন।'))
+    cod = method == Order.PaymentMethod.COD if method else header.get('cod', True)
+    received = money(header.get('received_amount'))
+    wallet_codes = {Order.PaymentMethod.BKASH: '1010', Order.PaymentMethod.NAGAD: '1020'}
+    wallet = None
+    if received:
+        require(method in wallet_codes and received > ZERO, _('সঠিক পেমেন্টের মাধ্যম ও পরিমাণ দিন।'))
+        wallet = Account.objects.filter(code=wallet_codes[method], active=True, is_cash=True).first()
+        require(wallet is not None, _('এই পেমেন্টের হিসাবটি চালু নেই।'))
     number=f'EB-{header["date"]:%y%m%d}-{uuid.uuid4().hex[:6].upper()}'
-    order=Order.objects.create(token=token,number=number,date=header['date'],customer=header['customer'],phone=header['phone'],address=header['address'],courier=header.get('courier',''),cod=header.get('cod',True),delivery_charge=delivery,courier_cost=header.get('courier_cost'),parcel_cost=money(header.get('parcel_cost',0)),cod_fee=money(header.get('cod_fee',0)),discount=discount,override_reason=header.get('override_reason',''),delivery_override=header.get('delivery_override',False),notes=header.get('notes',''),actor=user)
+    order = Order.objects.create(
+        token=token, number=number, date=header['date'], customer=header['customer'],
+        phone=header['phone'], address=header['address'], courier=header.get('courier', ''),
+        cod=cod, payment_method=method, delivery_charge=delivery, courier_cost=header.get('courier_cost'),
+        parcel_cost=money(header.get('parcel_cost', 0)), cod_fee=money(header.get('cod_fee', 0)),
+        discount=discount, override_reason=header.get('override_reason', ''),
+        delivery_override=header.get('delivery_override', False), notes=header.get('notes', ''), actor=user,
+    )
     entries = [OrderCombo.objects.create(order=order, combo=combo, quantity=count)
                for combo, count in combo_records]
     for row in snapshots:
@@ -288,6 +305,11 @@ def create_order(user, header, lines, combos, token):
         entry = entries[row['combo_index']] if 'combo_index' in row else None
         OrderLine.objects.create(order=order,product=p,name=p.name,sku=p.sku,pack_size=p.pack_size,quantity=row['quantity'],unit_price=row['price'],discount=row.get('discount',0),net=row['net'],gift=row['gift'],combo_name=row.get('combo_name',''),order_combo=entry)
     audit(user,'create_order',order)
+    if wallet is not None:
+        order_payment(
+            user, order.pk, 'receipt', received, wallet, order.date,
+            uuid.uuid5(order.token, 'initial-order-payment'), reference=header.get('payment_reference', ''),
+        )
     return order
 
 def receivable_code(order): return '1110' if order.cod else '1100'

@@ -217,6 +217,11 @@ class ProductionInput(models.Model):
     cost = models.DecimalField(max_digits=18, decimal_places=2)
 
 class Order(models.Model):
+    class PaymentMethod(models.TextChoices):
+        COD = 'cod', 'Cash on delivery (COD)'
+        BKASH = 'bkash', 'bKash'
+        NAGAD = 'nagad', 'Nagad'
+
     STATES = [('draft', _('খসড়া')), ('confirmed', _('কনফার্ম')), ('shipped', _('পাঠানো')), ('delivered', _('ডেলিভার্ড')), ('partial_return', _('আংশিক ফেরত')), ('returned', _('ফেরত')), ('cancelled', _('বাতিল'))]
     token = models.UUIDField(default=uuid.uuid4, unique=True)
     number = models.CharField(max_length=40, unique=True)
@@ -228,6 +233,7 @@ class Order(models.Model):
     courier = models.CharField(max_length=100, blank=True)
     tracking = models.CharField(max_length=100, blank=True)
     cod = models.BooleanField(default=True)
+    payment_method = models.CharField(max_length=8, choices=PaymentMethod.choices, blank=True, db_default='')
     delivery_charge = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     courier_cost = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
     parcel_cost = models.DecimalField(max_digits=14, decimal_places=2, default=0)

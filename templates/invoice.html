@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="same-origin">
   <title>{{ title }}</title>
-  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <link rel="stylesheet" href="{% static 'app.css' %}?v=5">
   <link rel="stylesheet" href="{% static 'order-slip.css' %}?v=1">
 </head>
 <body class="slip-body">
@@ -39,6 +39,7 @@
         <dl class="slip-recipient">
           <div><dt>{{ ui.phone }}</dt><dd>{{ order.phone }}</dd></div>
           <div><dt>{{ ui.address }}</dt><dd>{{ order.address|linebreaksbr }}</dd></div>
+          {% if payment_method %}<div><dt>{{ ui.payment_method }}</dt><dd>{{ payment_method }}</dd></div>{% endif %}
           {% if order.courier %}<div><dt>{{ ui.courier }}</dt><dd>{{ order.courier }}</dd></div>{% endif %}
           {% if order.tracking %}<div><dt>{{ ui.tracking }}</dt><dd>{{ order.tracking }}</dd></div>{% endif %}
         </dl>

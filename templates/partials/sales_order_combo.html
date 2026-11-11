@@ -1,0 +1,9 @@
+<div class="item-row">
+  {{ row.non_field_errors }}
+  <div class="form-grid">
+    {% include 'partials/sales_order_field.html' with field=row.combo %}
+    {% include 'partials/sales_order_field.html' with field=row.quantity %}
+    {% include 'partials/sales_order_field.html' with field=row.gift %}
+    {% include 'partials/sales_order_field.html' with field=row.DELETE %}
+  </div>
+</div>

@@ -1,0 +1,20 @@
+.sales-order { max-width: 1100px; }
+.sales-panel > .panel-heading { padding: 14px clamp(14px, 2vw, 24px); }
+.sales-panel > .form-body { padding: 14px clamp(14px, 2vw, 24px) 17px; }
+.sales-order .form-grid { gap: 10px 16px; }
+.sales-order .field { min-width: 0; margin-bottom: 0; }
+.sales-order .field label { margin-bottom: 4px; }
+.sales-order #id_address { min-height: 60px; }
+.sales-order .sales-item-row { display: block; padding: 12px; margin-bottom: 8px; }
+.sales-item-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(68px, .55fr) minmax(105px, .9fr); gap: 10px; }
+.sales-item-options { margin-top: 8px; }
+.sales-item-options summary { color: var(--green); cursor: pointer; }
+.sales-item-options .form-grid { margin-top: 8px; }
+.sales-optional > summary { cursor: pointer; padding: 15px clamp(14px, 2vw, 24px); font-weight: 700; }
+.sales-add-combo { margin-bottom: 10px; }
+.sales-empty a { color: var(--green); text-decoration: underline; }
+#wallet-fields[hidden] { display: none; }
+@media (max-width: 550px) {
+  .sales-item-fields { grid-template-columns: 1fr 1fr; }
+  .sales-item-fields > :first-child { grid-column: 1 / -1; }
+}

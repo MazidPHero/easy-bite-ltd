@@ -1,0 +1,17 @@
+<div class="item-row sales-item-row">
+  {{ row.non_field_errors }}
+  <div class="sales-item-fields">
+    {% include 'partials/sales_order_field.html' with field=row.product %}
+    {% include 'partials/sales_order_field.html' with field=row.quantity %}
+    {% include 'partials/sales_order_field.html' with field=row.price %}
+  </div>
+  <div class="item-cost-hint" data-stock-only aria-live="polite"></div>
+  <details class="sales-item-options"{% if row.discount.errors or row.gift.errors or row.DELETE.errors or row.DELETE.value %} open{% endif %}>
+    <summary>{{ ui.item_options }}</summary>
+    <div class="form-grid">
+      {% include 'partials/sales_order_field.html' with field=row.discount %}
+      {% include 'partials/sales_order_field.html' with field=row.gift %}
+      {% include 'partials/sales_order_field.html' with field=row.DELETE %}
+    </div>
+  </details>
+</div>

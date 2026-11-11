@@ -126,13 +126,29 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  document.querySelector('.business-form [aria-invalid="true"]')?.focus();
 
+ const paymentMethod=document.querySelector('#id_payment_method');
+ const walletFields=document.querySelector('#wallet-fields');
+ if(paymentMethod&&walletFields){
+  const syncWallet=()=>{
+   const enabled=['bkash','nagad'].includes(paymentMethod.value);
+   walletFields.hidden=!enabled&&!walletFields.querySelector('.errorlist');
+   walletFields.querySelectorAll('input').forEach(input=>{input.disabled=!enabled;});
+  };
+  paymentMethod.addEventListener('change',syncWallet);
+  syncWallet();
+ }
  const catalogueNode=document.querySelector('#product-catalogue');
  const catalogue=catalogueNode?JSON.parse(catalogueNode.textContent):null;
  const taka=v=>'৳ '+Number(v).toLocaleString('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
  const previousPrices=new WeakMap();
  function refreshRow(row,changed){
-  if(!catalogue)return;const selector=row.querySelector('select[name$="-product"]');if(!selector)return;const p=catalogue[selector.value];const hint=row.querySelector('.item-cost-hint');if(!p){if(hint)hint.textContent='';return;}
+  if(!catalogue)return;const selector=row.querySelector('select[name$="-product"]');if(!selector)return;const p=catalogue[selector.value];const hint=row.querySelector('.item-cost-hint');
   const price=row.querySelector('input[name$="-price"]'),count=row.querySelector('input[name$="-quantity"]'),discount=row.querySelector('input[name$="-discount"]'),gift=row.querySelector('input[name$="-gift"]');
+  if(!p){
+   if(hint)hint.textContent='';
+   if(price&&changed===selector){price.value='';previousPrices.delete(row);}
+   return;
+  }
   if(price&&changed===selector){
    previousPrices.delete(row);
    price.value=gift?.checked?'0':p.price;
@@ -146,7 +162,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     previousPrices.delete(row);
    }
   }
-  if(hint){
+  if(hint?.hasAttribute('data-stock-only')){
+   const bn=document.documentElement.lang==='bn';
+   const qty=Number(p.stock).toLocaleString(bn?'bn-BD':'en-BD',{maximumFractionDigits:3});
+   hint.textContent=(bn?'স্টকে আছে: ':'In stock: ')+qty+' '+p.unit;
+  }else if(hint){
    const margin=(Number(price?.value||0)-Number(p.cost))*Number(count?.value||0)-Number(discount?.value||0);
    const values={cost:taka(p.cost),stock:p.stock,unit:p.unit,margin:taka(margin)};
    hint.textContent=p.cost===null?labels.unknownCost:labels.costHint.replace(/\{(cost|stock|unit|margin)\}/g,(_,key)=>values[key]);
@@ -163,7 +183,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('[data-formset]').forEach(section=>{const prefix=section.dataset.formset;const total=section.querySelector(`input[name="${prefix}-TOTAL_FORMS"]`);section.querySelectorAll('[data-rows]>.item-row').forEach(wireRow);section.querySelector('[data-add-row]')?.addEventListener('click',()=>{const html=section.querySelector('[data-empty-row]').innerHTML.replaceAll('__prefix__',total.value);const holder=document.createElement('div');holder.innerHTML=html.trim();const row=holder.firstElementChild;section.querySelector('[data-rows]').appendChild(row);total.value=String(Number(total.value)+1);wireRow(row);row.querySelector('select,input:not([type=hidden])')?.focus();});});
  const chartDataNode=document.querySelector('#chart-data');if(!chartDataNode||typeof Chart==='undefined')return;
  let data=JSON.parse(chartDataNode.textContent);
- Chart.defaults.font.family="Bite, Nirmala UI, sans-serif";Chart.defaults.font.size=11;Chart.defaults.color='#536b60';
+ Chart.defaults.font.family="'Times New Roman', Bite, 'Nirmala UI', serif";Chart.defaults.font.size=11;Chart.defaults.color='#536b60';
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)Chart.defaults.animation=false;
  const options={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'#193f2c',padding:12,callbacks:{label:ctx=>ctx.dataset.label+': '+taka(ctx.parsed.y)}}},scales:{x:{grid:{display:false},border:{display:false},ticks:{maxTicksLimit:10,maxRotation:0}},y:{grid:{color:'#edf2e7',drawTicks:false},border:{display:false},ticks:{padding:12,maxTicksLimit:5,callback:v=>Math.abs(v)>=1000?'৳ '+(v/1000).toLocaleString('en-BD')+'k':'৳ '+v}}}};
  const salesNode=document.querySelector('#salesChart');let salesChart;

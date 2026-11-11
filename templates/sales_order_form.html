@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block head_extra %}<link rel="stylesheet" href="{% static 'sales-order.css' %}?v=1">{% endblock %}
+
+{% block content %}
+<form method="post" class="business-form sales-order" id="sales-order-form" novalidate>
+  {% csrf_token %}
+  {{ form.token }}{{ form.token.errors }}{{ form.non_field_errors }}
+  <section class="panel sales-panel" aria-labelledby="order-customer">
+    <div class="panel-heading"><h2 id="order-customer">{{ ui.customer_and_delivery }}</h2></div>
+    <div class="form-body form-grid">
+      {% include 'partials/sales_order_field.html' with field=form.customer %}
+      {% include 'partials/sales_order_field.html' with field=form.phone %}
+      {% include 'partials/sales_order_field.html' with field=form.address wide=True %}
+    </div>
+  </section>
+
+  <section class="panel sales-panel formset-section" data-formset="{{ items.prefix }}" aria-labelledby="order-products">
+    <div class="panel-heading">
+      <h2 id="order-products">{{ ui.products }}</h2>
+      {% if catalogue %}<button type="button" class="button outline small-button" data-add-row>＋ {% translate 'পণ্য যোগ করুন' %}</button>{% endif %}
+    </div>
+    <div class="form-body">
+      {{ items.management_form }}{{ items.non_form_errors }}
+      {% if not catalogue %}<p class="sales-empty">{{ ui.empty_products }} {% if can_view.products %}<a href="{% url 'products' %}">{{ ui.manage_catalogue }}</a>{% endif %}</p>{% endif %}
+      <div data-rows>
+        {% for row in items %}{% include 'partials/sales_order_item.html' %}{% endfor %}
+      </div>
+      <template data-empty-row>{% include 'partials/sales_order_item.html' with row=items.empty_form %}</template>
+    </div>
+  </section>
+
+  <details class="panel sales-panel sales-optional formset-section" data-formset="{{ combos.prefix }}"{% if combos.total_form_count or combos.non_form_errors %} open{% endif %}>
+    <summary>{% translate 'কম্বো ও গিফট' %}</summary>
+    <div class="form-body">
+      {{ combos.management_form }}{{ combos.non_form_errors }}
+      {% if has_combos %}
+        <button type="button" class="button outline small-button sales-add-combo" data-add-row>＋ {% translate 'কম্বো যোগ করুন' %}</button>
+      {% else %}
+        <p class="sales-empty">{{ ui.empty_combos }} {% if can_view.products %}<a href="{% url 'products' %}">{{ ui.manage_catalogue }}</a>{% endif %}</p>
+      {% endif %}
+      <div data-rows>
+        {% for row in combos %}{% include 'partials/sales_order_combo.html' %}{% endfor %}
+      </div>
+      <template data-empty-row>{% include 'partials/sales_order_combo.html' with row=combos.empty_form %}</template>
+    </div>
+  </details>
+
+  <section class="panel sales-panel" aria-labelledby="order-payment">
+    <div class="panel-heading"><h2 id="order-payment">{{ ui.payment_method }}</h2></div>
+    <div class="form-body form-grid">
+      {% include 'partials/sales_order_field.html' with field=form.payment_method %}
+      {% include 'partials/sales_order_field.html' with field=form.delivery_charge %}
+      <div class="form-grid full-field" id="wallet-fields">
+        {% include 'partials/sales_order_field.html' with field=form.received_amount %}
+        {% include 'partials/sales_order_field.html' with field=form.payment_reference %}
+      </div>
+    </div>
+  </section>
+
+  <details class="panel sales-panel sales-optional"{% if form.date.errors or form.courier.errors or form.courier_cost.errors or form.parcel_cost.errors or form.cod_fee.errors or form.discount.errors or form.override_reason.errors or form.notes.errors or form.non_field_errors %} open{% endif %}>
+    <summary>{{ ui.order_options }}</summary>
+    <div class="form-body form-grid">
+      {% include 'partials/sales_order_field.html' with field=form.date %}
+      {% include 'partials/sales_order_field.html' with field=form.courier %}
+      {% include 'partials/sales_order_field.html' with field=form.courier_cost %}
+      {% include 'partials/sales_order_field.html' with field=form.parcel_cost %}
+      {% include 'partials/sales_order_field.html' with field=form.cod_fee %}
+      {% include 'partials/sales_order_field.html' with field=form.discount %}
+      {% include 'partials/sales_order_field.html' with field=form.delivery_override %}
+      {% include 'partials/sales_order_field.html' with field=form.override_reason %}
+      {% include 'partials/sales_order_field.html' with field=form.notes wide=True %}
+    </div>
+  </details>
+  <div class="form-actions">
+    <a class="button outline" href="{% url 'orders' %}">{% translate 'ফিরে যান' %}</a>
+    <button type="submit" class="button primary" data-submit>{{ ui.save_order }}</button>
+  </div>
+</form>
+{{ catalogue|json_script:'product-catalogue' }}
+{% endblock %}

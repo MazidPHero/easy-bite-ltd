@@ -8,7 +8,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from . import services
-from .models import Combo, ComboItem, OrderLine, Profile
+from .models import Combo, ComboItem, JournalLine, Order, OrderLine, Profile
 from .tests import Fixture
 
 
@@ -33,6 +33,47 @@ class OrderSlipTests(Fixture, TestCase):
         self.assertContains(self.client.get(reverse("order_detail", args=[order.pk])), "Print Order Slip")
         self.assertContains(self.client.get(reverse("order_new")), "New Sales Order")
         self.assertContains(self.client.get(reverse("orders")), "Sales Orders")
+
+    def test_wallet_sale_records_only_received_amount_and_is_safe_to_retry(self):
+        product = self.product(name="Ready product", price="340")
+        inactive = self.product(name="Inactive reference")
+        inactive.active = False
+        inactive.save(update_fields=["active"])
+        url = reverse("order_new")
+        form = self.client.get(url)
+        self.assertContains(form, "Ready product")
+        self.assertNotContains(form, "Inactive reference")
+        data = {
+            "date": str(self.day), "customer": "Wallet customer", "phone": "01234567890",
+            "address": "Test address", "delivery_charge": "60", "parcel_cost": "0", "cod_fee": "0",
+            "discount": "0", "items-TOTAL_FORMS": "1", "items-INITIAL_FORMS": "0",
+            "items-0-product": product.pk, "items-0-quantity": "1", "items-0-price": "",
+            "items-0-discount": "0", "combos-TOTAL_FORMS": "0", "combos-INITIAL_FORMS": "0",
+            "received_amount": "100", "payment_reference": "TEST123",
+        }
+        for method, code, label in (("bkash", "1010", "bKash"), ("nagad", "1020", "Nagad")):
+            data.update(token=str(uuid.uuid4()), payment_method=method)
+            response = self.client.post(url, data)
+            self.assertEqual(response.status_code, 302, getattr(response, "context", None))
+            self.assertRedirects(self.client.post(url, data), response.url)
+            order = Order.objects.get(token=data["token"])
+            self.assertFalse(order.cod)
+            self.assertEqual(order.total, Decimal("400"))
+            self.assertEqual(order.outstanding, Decimal("300"))
+            payment = order.payments.get()
+            self.assertEqual((payment.account.code, payment.amount, payment.reference),
+                             (code, Decimal("100"), "TEST123"))
+            self.assertTrue(JournalLine.objects.filter(
+                journal__key=f"payment:{payment.token}", account__code=code, debit=100,
+            ).exists())
+            slip = self.client.get(reverse("order_slip", args=[order.pk]))
+            self.assertContains(slip, label)
+            self.assertContains(slip, "Balance due")
+            self.assertNotContains(slip, "COD to collect")
+
+        data.update(token=str(uuid.uuid4()), received_amount="401")
+        self.assertEqual(self.client.post(url, data).status_code, 200)
+        self.assertFalse(Order.objects.filter(token=data["token"]).exists())
 
     def test_mixed_slip_groups_saved_combos_with_their_own_gifts_and_prices(self):
         product = self.product(name="Bundle item", price="400", qty="0")

@@ -41,6 +41,17 @@ UI = {
     "free": label("ফ্রি ডেলিভারি", "Free delivery"),
     "total": label("মোট পার্সেল মূল্য", "Total parcel amount"),
     "paid": label("জমা টাকা", "Payments recorded"),
+    "payment_method": label("পেমেন্টের মাধ্যম", "Payment method"),
+    "cod_method": label("ক্যাশ অন ডেলিভারি (COD)", "Cash on delivery (COD)"),
+    "customer_and_delivery": label("গ্রাহক ও ডেলিভারি", "Customer and delivery"),
+    "products": label("পণ্য", "Products"),
+    "item_options": label("ছাড়, গিফট বা বাদ দিন", "Discount, gift or remove"),
+    "order_options": label("অতিরিক্ত অপশন", "More options"),
+    "choose_product": label("পণ্য বেছে নিন", "Select a product"),
+    "empty_products": label("অর্ডারের জন্য কোনো পণ্য চালু নেই।", "No products are enabled for orders."),
+    "empty_combos": label("অর্ডারের জন্য কোনো কম্বো চালু নেই।", "No combos are enabled for orders."),
+    "manage_catalogue": label("পণ্য ও কম্বো দেখুন", "Open Products & Combos"),
+    "save_order": label("অর্ডার সেভ করুন", "Save order"),
     "return_credit": label("ফেরতের সমন্বয়", "Return adjustment"),
     "cod": label("COD-এ আদায় করতে হবে", "COD to collect"),
     "due": label("বাকি টাকা", "Balance due"),
@@ -49,6 +60,12 @@ UI = {
     "draft": label("খসড়া · যাচাইয়ের জন্য", "Draft · for review"),
     "staff_qr": label("স্টাফের জন্য স্ক্যান", "Scan for staff access"),
 }
+
+
+def payment_method_label(order):
+    if order.cod:
+        return UI["cod_method"]
+    return order.get_payment_method_display()
 
 
 def order_type(lines):
@@ -98,6 +115,7 @@ def slip_details(order):
     return {
         "ui": UI, "order_kind": order_type(lines), "combos": combos, "singles": singles,
         "discount": discount, "subtotal": order.goods_total + discount, "collection": collection,
+        "payment_method": payment_method_label(order),
     }
 
 

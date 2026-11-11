@@ -227,7 +227,7 @@ def order_new(request):
             messages.success(request,_('অর্ডার খসড়া হিসেবে সংরক্ষিত। কনফার্ম করলে স্টক রিজার্ভ হবে।'));return redirect('order_detail',pk=order.pk)
         except ValidationError as exc: fail(form,exc)
     catalogue = {}
-    for product in warehouse.with_stock(Product.objects.filter(active=True), timezone.localdate()):
+    for product in warehouse.with_stock(Product.objects.filter(active=True, kind='finished'), timezone.localdate()):
         inventory = getattr(product, 'inventory', None)
         cost = inventory.average_cost if inventory else None
         catalogue[str(product.pk)] = {
@@ -235,7 +235,12 @@ def order_new(request):
             'cost': str(cost) if cost is not None else None, 'stock': str(product.available_to_sell),
             'unit': product.get_unit_display(),
         }
-    return render(request,'form.html',{'title':order_slips.UI['new'],'active':'orders','form':form,'formsets':[{'formset':items,'title':_('একক / অতিরিক্ত পণ্য'),'button':_('পণ্য যোগ করুন')},{'formset':combos,'title':_('কম্বো ও গিফট'),'button':_('কম্বো যোগ করুন')}],'catalogue':catalogue,'back':reverse('orders'),'description':_('কাস্টমারের ডেলিভারি চার্জ ও নিজের কুরিয়ার খরচ আলাদা দিন। ফ্রি ডেলিভারি কম্বো যোগ করলে কাস্টমারের চার্জ স্বয়ংক্রিয়ভাবে শূন্য হবে।')})
+    return render(request, 'sales_order_form.html', {
+        'title': order_slips.UI['new'], 'active': 'orders', 'form': form,
+        'items': items, 'combos': combos, 'catalogue': catalogue,
+        'has_combos': Combo.objects.filter(active=True).exists(),
+        'ui': order_slips.UI,
+    })
 
 @access(area="orders")
 def order_detail(request,pk):
@@ -248,7 +253,7 @@ def order_detail(request,pk):
     courier_due=obj.posted_courier_fees+sum((x.courier_cost for x in obj.returns.all()),ZERO)-obj.courier_withheld-courier_paid
     return_available = obj.state in {"shipped", "delivered", "partial_return"}
     transition_available = obj.state in {"draft", "confirmed", "shipped"}
-    return render(request,'order.html',{'transition_available':transition_available,'return_available':return_available,'title':obj.number,'subtitle':obj.customer+' · '+obj.phone,'active':'orders','order':obj,'gift_cost':gifts,'discount_total':discounts,'subsidy':max((obj.courier_cost or ZERO)-obj.delivery_charge,ZERO),'courier_due':courier_due,'today':timezone.localdate(),'slip_ui':order_slips.UI,'order_kind':order_slips.order_type(obj.items.all())})
+    return render(request,'order.html',{'transition_available':transition_available,'return_available':return_available,'title':obj.number,'subtitle':obj.customer+' · '+obj.phone,'active':'orders','order':obj,'gift_cost':gifts,'discount_total':discounts,'subsidy':max((obj.courier_cost or ZERO)-obj.delivery_charge,ZERO),'courier_due':courier_due,'today':timezone.localdate(),'slip_ui':order_slips.UI,'order_kind':order_slips.order_type(obj.items.all()),'payment_method':order_slips.payment_method_label(obj)})
 
 
 @require_safe
