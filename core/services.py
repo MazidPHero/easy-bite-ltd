@@ -266,7 +266,11 @@ def create_order(user, header, lines, combos, token):
         combo_records.append((combo,int(count)))
         free=free or combo.free_delivery
     for row in lines:
-        p=row['product']; qty=quantity(row['quantity']); price=money(row.get('price',p.selling_price)); discount=money(row.get('discount',0)); gift=bool(row.get('gift'))
+        p = row['product']
+        entered_qty = decimal(row['quantity'])
+        require(p.unit != 'pack' or entered_qty == entered_qty.to_integral_value(),
+                _('প্যাক বা পিসের পরিমাণ পূর্ণ সংখ্যায় দিন।'))
+        qty=quantity(entered_qty); price=money(row.get('price',p.selling_price)); discount=money(row.get('discount',0)); gift=bool(row.get('gift'))
         require(p.active, _('{}: পণ্যটি চালু করুন।').format(p.name))
         require(qty>0 and price>=0 and discount>=0 and discount<=money(qty*price), _('আইটেমের পরিমাণ, দাম বা ডিসকাউন্ট সঠিক নয়।'))
         if not gift and (p.selling_price is None or price!=p.selling_price): require(header.get('override_reason'), _('বিক্রয়দর পরিবর্তনের কারণ লিখুন।'))

@@ -201,13 +201,18 @@ class OrderItemForm(BaseForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['product'].empty_label = label('পণ্য বেছে নিন', 'Select a product')
+        self.fields['quantity'].widget.attrs.update({'min': '1', 'step': '1', 'inputmode': 'numeric'})
 
     def clean(self):
         data = super().clean()
+        product = data.get('product')
+        quantity = data.get('quantity')
+        if product and product.unit == 'pack' and quantity is not None and quantity != quantity.to_integral_value():
+            self.add_error('quantity', label('প্যাক বা পিসের পরিমাণ পূর্ণ সংখ্যায় দিন।', 'Enter a whole number of packs or pieces.'))
         if data.get('gift'):
             data['price'] = ZERO
-        elif data.get('product') and data.get('price') is None:
-            price = data['product'].selling_price
+        elif product and data.get('price') is None:
+            price = product.selling_price
             if price is None:
                 self.add_error('price', label('পণ্যের বিক্রয়দর লিখুন।', 'Enter a selling price for this product.'))
             else:

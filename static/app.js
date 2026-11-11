@@ -144,6 +144,12 @@ document.addEventListener('DOMContentLoaded',()=>{
  function refreshRow(row,changed){
   if(!catalogue)return;const selector=row.querySelector('select[name$="-product"]');if(!selector)return;const p=catalogue[selector.value];const hint=row.querySelector('.item-cost-hint');
   const price=row.querySelector('input[name$="-price"]'),count=row.querySelector('input[name$="-quantity"]'),discount=row.querySelector('input[name$="-discount"]'),gift=row.querySelector('input[name$="-gift"]');
+  if(count&&hint?.hasAttribute('data-stock-only')){
+   const weighed=p?.unit_code==='g'||p?.unit_code==='kg';
+   count.min=weighed?'0.001':'1';
+   count.step=weighed?'0.001':'1';
+   count.inputMode=weighed?'decimal':'numeric';
+  }
   if(!p){
    if(hint)hint.textContent='';
    if(price&&changed===selector){price.value='';previousPrices.delete(row);}

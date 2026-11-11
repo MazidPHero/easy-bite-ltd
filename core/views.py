@@ -233,7 +233,7 @@ def order_new(request):
         catalogue[str(product.pk)] = {
             'price': str(product.selling_price) if product.selling_price is not None else '',
             'cost': str(cost) if cost is not None else None, 'stock': str(product.available_to_sell),
-            'unit': product.get_unit_display(),
+            'unit': product.get_unit_display(), 'unit_code': product.unit,
         }
     return render(request, 'sales_order_form.html', {
         'title': order_slips.UI['new'], 'active': 'orders', 'form': form,

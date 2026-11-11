@@ -4,10 +4,12 @@ import uuid
 
 import qrcode
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from . import services
+from .forms import OrderItemForm
 from .models import Combo, ComboItem, JournalLine, Order, OrderLine, Profile
 from .tests import Fixture
 
@@ -17,6 +19,18 @@ class OrderSlipTests(Fixture, TestCase):
         self.prepare()
         self.client.force_login(self.user)
         self.client.cookies["esay_language"] = "en"
+
+    def test_packaged_sales_reject_fractional_pieces(self):
+        product = self.product(price="340")
+        values = {"product": product.pk, "quantity": "1.002", "price": "340", "discount": "0"}
+        self.assertIn("quantity", OrderItemForm(values).errors)
+        with self.assertRaises(ValidationError):
+            self.order(product, qty="1.002")
+        self.assertFalse(Order.objects.exists())
+        self.assertTrue(OrderItemForm({**values, "quantity": "3"}).is_valid())
+        product.unit = "kg"
+        product.save(update_fields=["unit"])
+        self.assertTrue(OrderItemForm(values).is_valid())
 
     def test_normal_slip_uses_saved_line_and_excludes_internal_costs(self):
         product = self.product(name="Retail item", price="340")
