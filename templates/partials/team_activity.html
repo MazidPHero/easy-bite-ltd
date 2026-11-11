@@ -1,0 +1,20 @@
+<div class="table-scroll">
+  <table class="team-table">
+    <thead><tr><th>{{ ui.when }}</th><th>{{ ui.who }}</th><th>{{ ui.action }}</th><th>{{ ui.record }}</th>{% if user_role == 'owner' %}<th>{{ ui.details }}</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for row in events %}
+      <tr>
+        <td>{{ row.event.created_at|date:"j M Y, H:i" }}</td>
+        <td>{% if row.event.actor %}<a class="team-inline-link" href="{% url 'user_permissions' row.event.actor.pk %}">{{ row.event.actor.username }}</a>{% else %}—{% endif %}</td>
+        <td>{{ row.action }}</td>
+        <td>{{ row.event.object_type }} #{{ row.event.object_id }}</td>
+        {% if user_role == 'owner' %}
+        <td>{% if row.event.details %}<details><summary>{{ ui.details }}</summary><code class="team-event-data">{{ row.event.details }}</code></details>{% else %}—{% endif %}</td>
+        {% endif %}
+      </tr>
+      {% empty %}
+      <tr><td class="panel-empty" colspan="{% if user_role == 'owner' %}5{% else %}4{% endif %}">{{ ui.none }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

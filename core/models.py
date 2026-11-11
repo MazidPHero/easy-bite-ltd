@@ -38,6 +38,7 @@ class Profile(models.Model):
     ]
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     role = models.CharField(max_length=10, choices=[*ROLES, (PENDING, _('অনুমোদন বাকি'))], default='viewer')
+    permissions = models.JSONField(default=dict, db_default={}, blank=True)
 
 class Audit(models.Model):
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
@@ -253,7 +254,8 @@ class Order(models.Model):
         if self.state not in ['delivered', 'partial_return', 'returned']: return None
         restored = sum((x.cost for r in self.returns.all() for x in r.items.all() if x.resellable), ZERO)
         extra = sum((r.courier_cost for r in self.returns.all()), ZERO)
-        return self.total - self.returned_revenue - self.frozen_cost + restored - (self.courier_cost or ZERO) - self.parcel_cost - self.cod_fee - extra
+        revenue = self.total - self.returned_revenue if self.delivered_on else ZERO
+        return revenue - self.frozen_cost + restored - (self.courier_cost or ZERO) - self.parcel_cost - self.cod_fee - extra
     def __str__(self): return self.number
 
 class OrderCombo(models.Model):

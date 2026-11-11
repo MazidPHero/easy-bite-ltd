@@ -8,6 +8,7 @@ from django.db import transaction
 from django.db.models import Sum, F
 from django.utils import timezone
 from .models import *
+from .permissions import account_role as role
 
 CENT = Decimal('.01')
 QTY = Decimal('.001')
@@ -25,11 +26,6 @@ def money(value): return decimal(value).quantize(CENT, rounding=ROUND_HALF_UP)
 def quantity(value): return decimal(value).quantize(QTY, rounding=ROUND_HALF_UP)
 def require(condition, message):
     if not condition: raise ValidationError(message)
-
-def role(user):
-    if user.is_superuser: return 'owner'
-    try: return user.profile.role
-    except Profile.DoesNotExist: return 'viewer'
 
 FULL_ACCESS_ROLES = ('owner', Profile.FULL_ADMIN)
 WRITE_ROLES = (*FULL_ACCESS_ROLES, Profile.ADMIN)

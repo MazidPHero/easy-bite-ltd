@@ -26,19 +26,28 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .models import *
 from . import services as svc
-from . import forms
+from . import forms, permissions, team
 from .analytics import summary,balances,daily_chart,cashflow,account_totals
 from .reporting import export_report,backup,validate_backup
 
-def access(write=False, owner=False, full=False):
+def forbidden(request):
+    return render(request, 'error.html', {'message': _('এই কাজের অনুমতি আপনার নেই।')}, status=403)
+
+
+def access(write=False, owner=False, full=False, area=None, manage=False):
     def decorator(fn):
         @login_required
         @wraps(fn)
         def wrapped(request,*args,**kwargs):
             r = svc.role(request.user)
-            if (r == Profile.PENDING or (owner and r != 'owner')
-                    or (full and r not in svc.FULL_ACCESS_ROLES) or (write and r not in svc.WRITE_ROLES)):
-                return render(request, 'error.html', {'message': _('এই কাজের অনুমতি আপনার নেই।')}, status=403)
+            if (r == Profile.PENDING or not request.user.is_active or (owner and r != 'owner')
+                    or (full and r not in svc.FULL_ACCESS_ROLES) or (write and r not in svc.WRITE_ROLES)
+                    or (manage and not permissions.can_manage_users(request.user))):
+                return forbidden(request)
+            if area and not permissions.allows(
+                request.user, area, write=write or request.method not in {'GET', 'HEAD', 'OPTIONS'},
+            ):
+                return forbidden(request)
             return fn(request,*args,**kwargs)
         return wrapped
     return decorator
@@ -109,6 +118,12 @@ def health(request):
 
 @access()
 def dashboard(request):
+    levels = permissions.user_levels(request.user)
+    if not levels["dashboard"]:
+        if request.GET.get("format") == "json":
+            return JsonResponse({"status": "forbidden"}, status=403)
+        available = next((area for area, level in levels.items() if level), None)
+        return redirect(available) if available else forbidden(request)
     start,end=period(request);chartstart=min(start,end-timedelta(days=13))
     today = timezone.localdate()
     presets = [
@@ -138,14 +153,14 @@ def listing(request,title,subtitle,active,columns,rows,actions=(),extra=None):
     if extra: context.update(extra)
     return render(request,'list.html',context)
 
-@access()
+@access(area="products")
 def products(request):
     query=request.GET.get('q','')
     products=Product.objects.select_related('inventory').filter(Q(name__icontains=query)|Q(sku__icontains=query))
     combos=Combo.objects.prefetch_related('items__product').all()
     return render(request,'products.html',{'title':_('পণ্য ও কম্বো'),'subtitle':_('নিজের ক্যাটালগ, প্যাক সাইজ ও অফার পরিচালনা করুন।'),'active':'products','products':products,'combos':combos,'query':query})
 
-@access(write=True)
+@access(write=True, area="products")
 def product_form(request,pk=None):
     obj=get_object_or_404(Product,pk=pk) if pk else None
     form=forms.ProductForm(request.POST or None,request.FILES or None,instance=obj)
@@ -155,7 +170,7 @@ def product_form(request,pk=None):
         messages.success(request,_('পণ্য সংরক্ষিত হয়েছে।'));return redirect('products')
     return render(request,'form.html',{'title':_('পণ্য সম্পাদনা') if pk else _('নতুন পণ্য'),'active':'products','form':form,'back':reverse('products'),'description':_('কস্ট শুরুর স্টক, ক্রয় বা উৎপাদন থেকে আসবে। শুধু বিক্রয়দর পরিবর্তনে পুরোনো অর্ডার বদলাবে না।')})
 
-@access(write=True)
+@access(write=True, area="products")
 @require_POST
 def product_action(request,pk):
     obj=get_object_or_404(Product,pk=pk)
@@ -171,7 +186,7 @@ def product_action(request,pk):
             obj.active=False;obj.save(update_fields=['active']);svc.audit(request.user,'archive_product',obj);messages.success(request,_('পণ্য আর্কাইভ হয়েছে।'))
     return redirect('products')
 
-@access(write=True)
+@access(write=True, area="products")
 def combo_form(request,pk=None):
     obj=get_object_or_404(Combo,pk=pk) if pk else None
     initial=[{'product':i.product_id,'quantity':i.quantity,'gift':i.gift,'gift_choice':i.gift_choice} for i in obj.items.all()] if obj else []
@@ -189,7 +204,7 @@ def combo_form(request,pk=None):
             messages.success(request,_('কম্বো সংরক্ষিত হয়েছে।'));return redirect('products')
     return render(request,'form.html',{'title':_('কম্বো সম্পাদনা') if pk else _('নতুন কম্বো'),'active':'products','form':form,'formsets':[{'formset':items,'title':_('কম্বোর ভেতরের আইটেম'),'button':_('আইটেম যোগ করুন')}],'back':reverse('products'),'description':_('প্রতিটি পছন্দযোগ্য গিফটকে “ফ্রি গিফট” এবং “পছন্দযোগ্য গিফট” দুটোই চিহ্নিত করুন। অর্ডারে সেখান থেকে একটি বেছে নেওয়া যাবে।')})
 
-@access()
+@access(area="orders")
 def orders(request):
     qs=Order.objects.prefetch_related('items','payments','returns__items')
     q=request.GET.get('q','');state=request.GET.get('state','')
@@ -199,7 +214,7 @@ def orders(request):
     rows=[[cell(o.number,url=reverse('order_detail',args=[o.pk])),cell(o.date),cell(o.customer),cell(o.get_state_display(),'badge'),cell(o.total,'money'),cell(o.outstanding,'money'),cell(o.contribution,'money')] for o in page]
     return listing(request,_('অর্ডার'),_('প্রতি অর্ডারে আইটেম, কুরিয়ার, পেমেন্ট ও প্রকৃত লাভ।'),'orders',[_('অর্ডার'),_('তারিখ'),_('কাস্টমার'),_('অবস্থা'),_('মোট'),_('বাকি / রিফান্ড'),_('অবদান')],rows,[(_('নতুন অর্ডার'),reverse('order_new'))],{'page':page,'states':Order.STATES,'selected_state':state})
 
-@access(write=True)
+@access(write=True, area="orders")
 def order_new(request):
     form=forms.OrderForm(request.POST or None)
     items=forms.OrderItems(request.POST or None,prefix='items')
@@ -213,7 +228,7 @@ def order_new(request):
     catalogue={str(p.pk):{'price':str(p.selling_price) if p.selling_price is not None else '', 'cost':str(p.inventory.average_cost) if p.inventory.average_cost is not None else None,'stock':str(p.inventory.available),'unit':p.get_unit_display()} for p in Product.objects.filter(active=True).select_related('inventory')}
     return render(request,'form.html',{'title':_('নতুন অর্ডার'),'active':'orders','form':form,'formsets':[{'formset':items,'title':_('একক / অতিরিক্ত পণ্য'),'button':_('পণ্য যোগ করুন')},{'formset':combos,'title':_('কম্বো ও গিফট'),'button':_('কম্বো যোগ করুন')}],'catalogue':catalogue,'back':reverse('orders'),'description':_('কাস্টমারের ডেলিভারি চার্জ ও নিজের কুরিয়ার খরচ আলাদা দিন। ফ্রি ডেলিভারি কম্বো যোগ করলে কাস্টমারের চার্জ স্বয়ংক্রিয়ভাবে শূন্য হবে।')})
 
-@access()
+@access(area="orders")
 def order_detail(request,pk):
     obj=get_object_or_404(Order.objects.prefetch_related('items__product__inventory','payments__account','returns__items__line','combos'),pk=pk)
     if request.GET.get('print')=='1': return render(request,'invoice.html',{'order':obj,'title':'Invoice '+obj.number})
@@ -221,9 +236,11 @@ def order_detail(request,pk):
     discounts=sum((x.discount for x in obj.items.all()),ZERO)
     courier_paid=JournalLine.objects.filter(journal__source='courier_payment',journal__source_id=str(obj.pk),account__code='2020').aggregate(v=Sum('debit'))['v'] or ZERO
     courier_due=obj.posted_courier_fees+sum((x.courier_cost for x in obj.returns.all()),ZERO)-obj.courier_withheld-courier_paid
-    return render(request,'order.html',{'title':obj.number,'subtitle':obj.customer+' · '+obj.phone,'active':'orders','order':obj,'gift_cost':gifts,'discount_total':discounts,'subsidy':max((obj.courier_cost or ZERO)-obj.delivery_charge,ZERO),'courier_due':courier_due,'today':timezone.localdate(),'invoice':request.GET.get('print')=='1'})
+    return_available = obj.state in {"shipped", "delivered", "partial_return"}
+    transition_available = obj.state in {"draft", "confirmed", "shipped"}
+    return render(request,'order.html',{'transition_available':transition_available,'return_available':return_available,'title':obj.number,'subtitle':obj.customer+' · '+obj.phone,'active':'orders','order':obj,'gift_cost':gifts,'discount_total':discounts,'subsidy':max((obj.courier_cost or ZERO)-obj.delivery_charge,ZERO),'courier_due':courier_due,'today':timezone.localdate(),'invoice':request.GET.get('print')=='1'})
 
-@access(write=True)
+@access(write=True, area="orders")
 @require_POST
 def order_transition(request,pk):
     try:
@@ -232,7 +249,7 @@ def order_transition(request,pk):
     except (ValidationError,ValueError) as exc: messages.error(request,' · '.join(exc.messages) if isinstance(exc,ValidationError) else _('সঠিক তারিখ দিন।'))
     return redirect('order_detail',pk=pk)
 
-@access(write=True)
+@access(write=True, area="orders")
 def order_payment(request,pk):
     obj=get_object_or_404(Order,pk=pk)
     form=forms.PaymentForm(request.POST or None)
@@ -243,7 +260,7 @@ def order_payment(request,pk):
         except ValidationError as exc: fail(form,exc)
     return render(request,'form.html',{'title':_('জমা / রিফান্ড · {}').format(obj.number),'active':'orders','form':form,'back':reverse('order_detail',args=[pk]),'description':_('কুরিয়ার জমায় ব্যাংকে পাওয়া টাকা ও কেটে রাখা ফি আলাদা দিন। ফি নতুন খরচ হিসেবে দ্বিতীয়বার যোগ হবে না।')})
 
-@access(write=True)
+@access(write=True, area="orders")
 def courier_payment(request,pk):
     form=forms.BillPaymentForm(request.POST or None)
     del form.fields['funding']
@@ -253,7 +270,7 @@ def courier_payment(request,pk):
         except ValidationError as exc: fail(form,exc)
     return render(request,'form.html',{'title':_('কুরিয়ার বিল পরিশোধ'),'active':'orders','form':form,'back':reverse('order_detail',args=[pk]),'description':_('আগে স্বীকৃত কুরিয়ার বিলের দেনা কমবে; নতুন খরচ হবে না।')})
 
-@access(write=True)
+@access(write=True, area="orders")
 def courier_edit(request,pk):
     obj=get_object_or_404(Order,pk=pk)
     form=forms.CourierForm(request.POST or None,initial={'courier_cost':obj.courier_cost,'parcel_cost':obj.parcel_cost,'cod_fee':obj.cod_fee})
@@ -263,8 +280,10 @@ def courier_edit(request,pk):
         except ValidationError as exc: fail(form,exc)
     return render(request,'form.html',{'title':_('কুরিয়ার ও প্যাকেজিং খরচ'),'active':'orders','form':form,'back':reverse('order_detail',args=[pk])})
 
-@access(write=True)
+@access(write=True, area="returns")
 def order_return(request,pk):
+    if not permissions.allows(request.user, "orders"):
+        return forbidden(request)
     obj=get_object_or_404(Order,pk=pk)
     lines=list(obj.items.filter(returned_quantity__lt=F('quantity')))
     initial=[{'line_id':x.pk,'quantity':x.returnable if obj.state=='shipped' else 0,'resellable':False} for x in lines]
@@ -277,7 +296,7 @@ def order_return(request,pk):
         except ValidationError as exc: fail(form,exc)
     return render(request,'return_form.html',{'title':_('ফেরত গ্রহণ · {}').format(obj.number),'active':'returns','form':form,'items':list(zip(lines,items)),'formset':items,'back':reverse('order_detail',args=[pk]),'failed_delivery':obj.state=='shipped'})
 
-@access()
+@access(area="purchases")
 def purchases(request):
     qs=Purchase.objects.order_by('-date','-id')
     q=request.GET.get('q','')
@@ -286,7 +305,7 @@ def purchases(request):
     rows=[[cell(f'PUR-{p.pk}',url=reverse('document_detail',args=['purchase',p.pk])),cell(p.date),cell(p.supplier),cell(p.currency),cell(p.total,'money'),cell(p.paid,'money'),cell(p.due,'money')] for p in page]
     return listing(request,_('ক্রয় ও আমদানি'),_('প্রকৃত landed cost, সরবরাহকারী ও বাকি বিল।'),'purchases',[_('বিল'),_('তারিখ'),_('সরবরাহকারী'),_('মুদ্রা'),_('মোট কস্ট'),_('পরিশোধ'),_('বাকি')],rows,[(_('নতুন ক্রয়'),reverse('purchase_new'))],{'page':page})
 
-@access(write=True)
+@access(write=True, area="purchases")
 def purchase_new(request):
     form=forms.PurchaseForm(request.POST or None);items=forms.PurchaseItems(request.POST or None,prefix='items')
     valid=[form.is_valid(),items.is_valid()] if request.method=='POST' else []
@@ -296,7 +315,7 @@ def purchase_new(request):
         except ValidationError as exc: fail(form,exc)
     return render(request,'form.html',{'title':_('নতুন ক্রয় / আমদানি'),'active':'purchases','form':form,'formsets':[{'formset':items,'title':_('চালানের পণ্য / উপকরণ'),'button':_('আইটেম যোগ করুন')}],'back':reverse('purchases'),'description':_('বিদেশি ইনভয়েসের দর সেই মুদ্রায় দিন। শিপিং, আমদানি খরচ ও পরিবহন BDT-তে দিন। এগুলো ক্রয়মূল্যের অনুপাতে আইটেমে ভাগ হবে।')})
 
-@access()
+@access(area="stock")
 def stock(request):
     products=Inventory.objects.select_related('product').order_by('product__name')
     lots=StockLot.objects.filter(remaining__gt=0).select_related('product')
@@ -304,7 +323,7 @@ def stock(request):
     transit=StockMovement.objects.filter(location='transit').values('product__name').annotate(q=Sum('quantity'),v=Sum('value')).exclude(q=0)
     return render(request,'stock.html',{'title':_('উৎপাদন ও স্টক'),'subtitle':_('কাঁচামাল থেকে তৈরি প্যাক—পরিমাণ ও প্রকৃত মূল্য।'),'active':'stock','inventory':products,'lots':lots[:50],'productions':productions,'transit':transit,'today':timezone.localdate()})
 
-@access(full=True)
+@access(full=True, write=True, area="stock")
 def opening(request):
     form=forms.OpeningForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
@@ -313,7 +332,7 @@ def opening(request):
         except ValidationError as exc: fail(form,exc)
     return render(request,'form.html',{'title':_('শুরুর স্টক'),'active':'stock','form':form,'back':reverse('stock'),'description':_('শুধু আগে থেকে হাতে থাকা স্টক দিন। নতুন কেনাকাটা Purchase & Import-এ দিন।')})
 
-@access(write=True)
+@access(write=True, area="stock")
 def production_new(request):
     form=forms.ProductionForm(request.POST or None);items=forms.ProductionInputs(request.POST or None,prefix='inputs')
     valid=[form.is_valid(),items.is_valid()] if request.method=='POST' else []
@@ -322,17 +341,31 @@ def production_new(request):
         except ValidationError as exc: fail(form,exc)
     return render(request,'form.html',{'title':_('শুকানো / রিপ্যাক / উৎপাদন'),'active':'stock','form':form,'formsets':[{'formset':items,'title':_('প্রকৃত ব্যবহৃত উপকরণ ও প্যাকেট'),'button':_('উপকরণ যোগ করুন')}],'back':reverse('stock'),'description':_('পরিমাণ প্রতিটি পণ্যের নিজস্ব স্টক এককে দিন। যেমন কাঁচামাল kg হলে kg, আউটপুট pack হলে প্যাক সংখ্যা। স্বাভাবিক শুকানোর ওজন হ্রাস আলাদা ড্যামেজ নয়।')})
 
+def document_area(kind, pk):
+    if kind == "expense":
+        return "ads" if get_object_or_404(Expense, pk=pk).kind == "ads" else "expenses"
+    return {"purchase": "purchases", "production": "stock"}.get(kind)
+
+
 @access()
 def document_detail(request,kind,pk):
     model={'purchase':Purchase,'production':Production,'expense':Expense}.get(kind)
     if not model: return HttpResponse(status=404)
     obj=get_object_or_404(model,pk=pk)
+    area = ("ads" if obj.kind == "ads" else "expenses") if kind == "expense" else document_area(kind, pk)
+    if not permissions.allows(request.user, area):
+        return forbidden(request)
     due=obj.labor+obj.electricity+obj.other_cost-obj.overhead_paid if kind=='production' else obj.due
     sources=['ads','other','expense_payment'] if kind=='expense' else [kind,kind+'_payment']
     return render(request,'document.html',{'title':f'{kind.upper()} #{pk}','active':'purchases' if kind=='purchase' else ('stock' if kind=='production' else ('ads' if obj.kind=='ads' else 'expenses')),'doc':obj,'doc_due':due,'kind':kind,'entries':Journal.objects.filter(source_id=str(pk),source__in=sources).prefetch_related('lines__account')})
 
 @access(write=True)
 def bill_pay(request,kind,pk):
+    area = document_area(kind, pk)
+    if not area:
+        return HttpResponse(status=404)
+    if not permissions.allows(request.user, area, write=True):
+        return forbidden(request)
     form=forms.BillPaymentForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
         d=form.cleaned_data
@@ -342,6 +375,8 @@ def bill_pay(request,kind,pk):
 
 @access()
 def expense_list(request,kind='other'):
+    if not permissions.allows(request.user, "ads" if kind == "ads" else "expenses"):
+        return forbidden(request)
     start,end=period(request,'month');q=request.GET.get('q','')
     period_expenses = Expense.objects.filter(kind=kind, date__range=(start, end))
     entries = period_expenses.select_related('campaign', 'account').order_by('-date', '-id')
@@ -366,18 +401,22 @@ def expense_list(request,kind='other'):
     if kind=='ads':
         for c in Campaign.objects.prefetch_related('expenses'):
             total=sum((x.total for x in c.expenses.all() if not x.reversed),ZERO);campaign_rows.append({'campaign':c,'spent':total,'remaining':c.budget-total})
-    return render(request,'expenses.html',{'title':'Ads Run Costing' if kind=='ads' else _('অন্যান্য খরচ'),'subtitle':_('ক্যাম্পেইনের বাজেট, প্রকৃত খরচ ও পেমেন্ট—স্বতন্ত্র হিসাব।') if kind=='ads' else _('রিচার্জ, প্রশাসনিক বিদ্যুৎ, পরিবহন ও ব্যবসার অন্যান্য খরচ।'),'active':'ads' if kind=='ads' else 'expenses','kind':kind,'expenses':page,'totals':amounts,'campaign_rows':campaign_rows,'start':start,'end':end,'chart':daily_chart(start,end),'query':q})
+    ads_chart = daily_chart(start, end) if kind == "ads" else {}
+    chart = {key: ads_chart[key] for key in ("labels", "ads") if key in ads_chart}
+    return render(request,'expenses.html',{'title':'Ads Run Costing' if kind=='ads' else _('অন্যান্য খরচ'),'subtitle':_('ক্যাম্পেইনের বাজেট, প্রকৃত খরচ ও পেমেন্ট—স্বতন্ত্র হিসাব।') if kind=='ads' else _('রিচার্জ, প্রশাসনিক বিদ্যুৎ, পরিবহন ও ব্যবসার অন্যান্য খরচ।'),'active':'ads' if kind=='ads' else 'expenses','kind':kind,'expenses':page,'totals':amounts,'campaign_rows':campaign_rows,'start':start,'end':end,'chart':chart,'query':q})
 
 @access(write=True)
 def expense_new(request,kind):
     if kind not in ['ads','other']: return HttpResponse(status=404)
+    if not permissions.allows(request.user, "ads" if kind == "ads" else "expenses", write=True):
+        return forbidden(request)
     form=forms.ExpenseForm(request.POST or None,kind=kind)
     if request.method=='POST' and form.is_valid():
         try: obj=svc.record_expense(request.user,{**form.cleaned_data,'kind':kind},form.cleaned_data['token']);messages.success(request,_('খরচ একবার হিসাব হয়েছে। বাকি পেমেন্ট পরে দিতে পারবেন।'));return redirect('document_detail',kind='expense',pk=obj.pk)
         except ValidationError as exc: fail(form,exc)
     return render(request,'form.html',{'title':_('নতুন Ads খরচ') if kind=='ads' else _('নতুন পরিচালন খরচ'),'active':'ads' if kind=='ads' else 'expenses','form':form,'back':reverse('ads' if kind=='ads' else 'expenses')})
 
-@access(write=True)
+@access(write=True, area="ads")
 def campaign_form(request,pk=None):
     obj=get_object_or_404(Campaign,pk=pk) if pk else None
     form=forms.CampaignForm(request.POST or None,instance=obj)
@@ -389,17 +428,19 @@ def campaign_form(request,pk=None):
 @access(full=True)
 @require_POST
 def expense_reverse(request,pk):
+    if not permissions.allows(request.user, document_area("expense", pk), write=True):
+        return forbidden(request)
     try: svc.reverse_expense(request.user,pk,timezone.localdate(),request.POST.get('reason',''));messages.success(request,_('বিপরীত এন্ট্রি দেওয়া হয়েছে।'))
     except ValidationError as exc: messages.error(request,' · '.join(exc.messages))
     return redirect('document_detail',kind='expense',pk=pk)
 
-@access()
+@access(area="returns")
 def returns(request):
     records=Return.objects.select_related('order').order_by('-date','-id')[:50]
     damages=Damage.objects.select_related('product').order_by('-date','-id')[:50]
     return render(request,'returns.html',{'title':_('রিটার্ন ও ড্যামেজ'),'subtitle':_('ফেরতের কারণ, রিফান্ড ও প্রকৃত ক্ষতি।'),'active':'returns','returns':records,'damages':damages})
 
-@access(write=True)
+@access(write=True, area="returns")
 def damage_new(request):
     form=forms.DamageForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
@@ -408,7 +449,7 @@ def damage_new(request):
         except ValidationError as exc: fail(form,exc)
     return render(request,'form.html',{'title':_('স্টকের নষ্ট পণ্য'),'active':'returns','form':form,'back':reverse('returns')})
 
-@access()
+@access(area="accounts")
 def accounts(request):
     start,end=period(request,'month');b=balances(end)
     qs=JournalLine.objects.filter(journal__date__range=(start,end)).select_related('journal','account').order_by('-journal__date','-journal_id','id')
@@ -417,7 +458,7 @@ def accounts(request):
     page=Paginator(qs,50).get_page(request.GET.get('page'))
     return render(request,'accounts.html',{'title':_('হিসাব ও আর্থিক বিবরণী'),'subtitle':_('সমান ডেবিট-ক্রেডিট, যাচাইযোগ্য লেজার ও নগদ প্রবাহ।'),'active':'accounts','balance':b,'stats':summary(start,end),'flow':cashflow(start,end),'lines':page,'start':start,'end':end,'selected_account':code,'account_list':Account.objects.all(),'opening_balances':OpeningBalance.objects.select_related('account').order_by('-date','-id')})
 
-@access(full=True)
+@access(full=True, write=True, area="accounts")
 def cash_new(request):
     form=forms.CashForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
@@ -426,7 +467,7 @@ def cash_new(request):
         except ValidationError as exc: fail(form,exc)
     return render(request,'form.html',{'title':_('মূলধন / উত্তোলন / স্থানান্তর / যন্ত্র'),'active':'accounts','form':form,'back':reverse('accounts'),'description':_('মূলধন ও উত্তোলন লাভ-ক্ষতি নয়। যন্ত্র ক্রয় সম্পদ হিসেবে থাকবে।')})
 
-@access(full=True)
+@access(full=True, write=True, area="accounts")
 def journal_new(request):
     form=forms.JournalForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
@@ -435,13 +476,13 @@ def journal_new(request):
         except ValidationError as exc: fail(form,exc)
     return render(request,'form.html',{'title':_('সংশোধনী জার্নাল'),'active':'accounts','form':form,'back':reverse('accounts'),'description':_('স্টক, পাওনা ও বাকি বিল সংশ্লিষ্ট ফর্ম দিয়েই পরিবর্তন হবে। এই ফর্ম অন্য খাতের প্রয়োজনীয় সংশোধনের জন্য।')})
 
-@access()
+@access(area="profit")
 def profit(request):
     allocations=Allocation.objects.prefetch_related('usages').order_by('-date','-id')
     b=balances(timezone.localdate());allocated=sum((x.amount for x in allocations if x.active),ZERO);used=sum((x.used for x in allocations),ZERO)
     return render(request,'profit.html',{'title':_('লাভের ব্যবহার'),'subtitle':_('অর্জিত লাভ, হাতে টাকা, বরাদ্দ ও বাস্তব ব্যবহার আলাদা রাখুন।'),'active':'profit','allocations':allocations,'balance':b,'allocated':allocated,'used':used,'remaining':allocated-used,'usages':AllocationUsage.objects.select_related('allocation').order_by('-date','-id')[:30]})
 
-@access(write=True)
+@access(write=True, area="profit")
 def allocation_new(request):
     form=forms.AllocationForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
@@ -449,7 +490,7 @@ def allocation_new(request):
         messages.success(request,_('বাজেট বরাদ্দ হয়েছে। এতে লাভ বা নগদ কমেনি।'));return redirect('profit')
     return render(request,'form.html',{'title':_('লাভ থেকে বাজেট বরাদ্দ'),'active':'profit','form':form,'back':reverse('profit'),'description':_('ক্রয়, Ads বা অন্য বিল পরিশোধে এই বরাদ্দ নির্বাচন করলে বাস্তব ব্যবহার এখানে যুক্ত হবে।')})
 
-@access()
+@access(area="reports")
 def reports(request):
     form=forms.DateRangeForm(request.POST or None,initial={'start':timezone.localdate().replace(day=1),'end':timezone.localdate()})
     if request.method=='POST':
@@ -461,13 +502,13 @@ def reports(request):
             except ValidationError as exc: fail(form,exc)
     return render(request,'reports.html',{'title':_('রিপোর্ট ও ব্যাকআপ'),'subtitle':_('১৫ দিনের ও মাসিক Excel, সম্পূর্ণ ব্যাকআপ এবং কাজের অবস্থা।'),'active':'reports','form':form,'reports':Report.objects.all()[:30],'backups':Backup.objects.all()[:20],'jobs':JobRun.objects.all()[:15],'restore_status':read_restore_status()})
 
-@access()
+@access(area="reports")
 def report_download(request,pk):
     obj=get_object_or_404(Report,pk=pk);path=(settings.REPORT_ROOT/obj.path).resolve()
     if not path.is_relative_to(settings.REPORT_ROOT.resolve()) or not path.is_file(): return HttpResponse(_('ফাইল পাওয়া যায়নি।'),status=404)
     return FileResponse(path.open('rb'),as_attachment=True,filename=path.name)
 
-@access(write=True)
+@access(write=True, area="reports")
 @require_POST
 def report_regenerate(request,pk):
     obj=get_object_or_404(Report,pk=pk)
@@ -525,14 +566,31 @@ def restore_status(request):
     result=read_restore_status() or {'status':'starting'}
     return JsonResponse({'status':result.get('status'),'message':result.get('message','')})
 
-@access(full=True)
+@access(full=True, area="settings")
 def settings_view(request):
-    company=Company.objects.get(pk=1)
-    form=forms.CompanyForm(request.POST or None,request.FILES or None,instance=company)
-    if request.method=='POST' and form.is_valid():
-        with transaction.atomic(): obj=form.save();svc.audit(request.user,'company_settings',obj,{'fields':form.changed_data})
-        messages.success(request,_('প্রতিষ্ঠানের সেটিংস সংরক্ষিত হয়েছে।'));return redirect('settings')
-    return render(request,'settings.html',{'title':_('সেটিংস ও অনুমতি'),'active':'settings','form':form,'users':User.objects.select_related('profile').all(),'locks':PeriodLock.objects.order_by('-start'),'audit':Audit.objects.select_related('actor').all()[:40],'remote_status':remote_status()})
+    tab = "workspace" if request.method == "POST" else request.GET.get("tab", "people")
+    if tab not in {"people", "activity", "workspace"}:
+        tab = "people"
+    context = {
+        "title": team.UI["title"], "subtitle": team.UI["subtitle"], "active": "settings", "tab": tab,
+        "ui": team.UI, "can_manage_team": permissions.can_manage_users(request.user),
+        "query_string": team.query_without_page(request),
+    }
+    if tab == "people":
+        context.update(team.people_context(request))
+    elif tab == "activity":
+        context.update(team.activity_context(request))
+    else:
+        company = Company.objects.get(pk=1)
+        form = forms.CompanyForm(request.POST or None, request.FILES or None, instance=company)
+        if request.method == "POST" and form.is_valid():
+            with transaction.atomic():
+                obj = form.save()
+                svc.audit(request.user, "company_settings", obj, {"fields": form.changed_data})
+            messages.success(request, _("প্রতিষ্ঠানের সেটিংস সংরক্ষিত হয়েছে।"))
+            return redirect(reverse("settings") + "?tab=workspace")
+        context.update(form=form, locks=PeriodLock.objects.order_by("-start"), remote_status=remote_status())
+    return render(request, "settings.html", context)
 
 def remote_status():
     path=settings.BASE_DIR/'data/remote-status.json'
@@ -541,28 +599,33 @@ def remote_status():
     if result.get('status'): result['status']=_(result['status'])
     return result
 
-@access(owner=True)
+@access(manage=True)
 def user_new(request):
     form=forms.UserForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
         with transaction.atomic():
             user = form.save()
-            Profile.objects.create(user=user, role=Profile.ADMIN)
+            Profile.objects.create(
+                user=user, role=Profile.ADMIN, permissions=permissions.starting_permissions(request.user),
+            )
             svc.audit(request.user, 'create_user', user, {'role': Profile.ADMIN})
         messages.success(request,_('নতুন ব্যবহারকারী তৈরি হয়েছে।'));return redirect('settings')
     return render(request,'form.html',{'title':_('নতুন ব্যবহারকারী'),'active':'settings','form':form,'back':reverse('settings')})
 
-@access(owner=True)
+@access(manage=True)
 @require_POST
 @transaction.atomic
 def user_approve(request, pk):
     user = get_object_or_404(User.objects.select_for_update(), pk=pk)
+    if not permissions.can_manage_target(request.user, user):
+        return forbidden(request)
     profile = Profile.objects.filter(user=user, role=Profile.PENDING).first()
     if profile is None or user.is_active or user.is_superuser:
         messages.error(request, _('এই অ্যাকাউন্টের অনুমোদন বাকি নেই।'))
     else:
         profile.role = Profile.ADMIN
-        profile.save(update_fields=['role'])
+        profile.permissions = permissions.starting_permissions(request.user)
+        profile.save(update_fields=["role", "permissions"])
         user.is_active = True
         user.save(update_fields=['is_active'])
         svc.audit(request.user, 'approve_signup', user, {'role': profile.role})
@@ -583,19 +646,21 @@ def user_access_level(request, pk):
     elif profile.role != requested_role:
         previous_role = profile.role
         profile.role = requested_role
-        profile.save(update_fields=['role'])
+        if requested_role != Profile.FULL_ADMIN:
+            profile.permissions.pop("manage_users", None)
+        profile.save(update_fields=["role", "permissions"])
         svc.audit(request.user, 'change_admin_access', user, {'before': previous_role, 'after': requested_role})
         messages.success(request, _('Admin-এর অনুমতি হালনাগাদ হয়েছে।'))
     return redirect('settings')
 
 
-@access(owner=True)
+@access(manage=True)
 @require_POST
 @transaction.atomic
 def user_toggle(request, pk):
     user = get_object_or_404(User.objects.select_for_update(), pk=pk)
-    if user.pk == request.user.pk:
-        messages.error(request, _('নিজের অ্যাকাউন্ট বন্ধ করা যাবে না।'))
+    if not permissions.can_manage_target(request.user, user):
+        return forbidden(request)
     elif svc.role(user) == Profile.PENDING:
         messages.error(request, _('এই অ্যাকাউন্টটি আগে Admin হিসেবে অনুমোদন করুন।'))
     else:
@@ -604,7 +669,38 @@ def user_toggle(request, pk):
         svc.audit(request.user, 'toggle_user', user, {'active': user.is_active})
     return redirect('settings')
 
-@access(full=True)
+@access(full=True, area="settings")
+@transaction.atomic
+def user_permissions(request, pk):
+    members = User.objects.select_related("profile")
+    if request.method == "POST":
+        members = members.select_for_update(of=("self",))
+    member = get_object_or_404(members, pk=pk)
+    manageable = permissions.can_manage_target(request.user, member)
+    editable = manageable and permissions.account_role(member) != Profile.PENDING
+    if request.method == "POST" and not editable:
+        return forbidden(request)
+
+    form = team.PermissionForm(request.user, member, request.POST or None) if editable else None
+    if request.method == "POST" and form.is_valid():
+        profile, _ = Profile.objects.get_or_create(user=member)
+        before = {"role": profile.role, "permissions": profile.permissions}
+        profile.role = form.cleaned_data["assigned_role"]
+        profile.permissions = form.cleaned_data["permissions"]
+        after = {"role": profile.role, "permissions": profile.permissions}
+        if before != after:
+            profile.save(update_fields=["role", "permissions"])
+            svc.audit(request.user, "update_user_permissions", member, {"before": before, "after": after})
+        messages.success(request, team.UI["saved"])
+        return redirect("user_permissions", pk=pk)
+    return render(request, "user_permissions.html", {
+        "title": team.UI["access_title"], "subtitle": member.get_full_name() or member.username,
+        "active": "settings", "ui": team.UI, "form": form, "manageable": manageable,
+        **team.detail_context(member, form),
+    })
+
+
+@access(full=True, write=True, area="settings")
 def period_lock(request):
     form=forms.PeriodForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
@@ -625,7 +721,7 @@ def media(request,path):
     if not target.is_relative_to(settings.MEDIA_ROOT.resolve()) or not target.is_file(): return HttpResponse(status=404)
     return FileResponse(target.open('rb'))
 
-@access(full=True)
+@access(full=True, write=True, area="accounts")
 def opening_balance_new(request):
     form=forms.OpeningBalanceForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
@@ -634,7 +730,7 @@ def opening_balance_new(request):
         except ValidationError as exc: fail(form,exc)
     return render(request,'form.html',{'title':_('শুরুর পাওনা, দেনা ও অন্য সম্পদ'),'active':'accounts','form':form,'back':reverse('accounts'),'description':_('হিসাব শুরুর আগে থেকে থাকা অঙ্ক দিন। স্টক আলাদা “শুরুর স্টক”-এ এবং নগদ “টাকার লেনদেন”-এ দিন।')})
 
-@access(write=True)
+@access(write=True, area="accounts")
 def opening_balance_settle(request,pk):
     obj=get_object_or_404(OpeningBalance,pk=pk)
     form=forms.BillPaymentForm(request.POST or None);del form.fields['funding']

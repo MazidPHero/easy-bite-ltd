@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'settings.css' %}?v=1">
+{% endblock %}
+
+{% block heading_actions %}
+<a class="button outline" href="{% url 'settings' %}">← {{ ui.back }}</a>
+{% endblock %}
+
+{% block content %}
+<div class="team-settings">
+  <section class="panel team-panel">
+    <div class="team-panel-head">
+      <div class="team-identity">
+        <span class="team-avatar team-avatar-large" aria-hidden="true">{{ member.user.username|first|upper }}</span>
+        <div><h2>{{ member.user.get_full_name|default:member.user.username }}</h2><small>@{{ member.user.username }}</small></div>
+      </div>
+      <div class="team-account-actions">
+        <span class="team-status team-status-{{ member.status }}">{{ member.status_name }}</span>
+        {% if manageable %}
+          {% if member.status == 'pending' %}
+          <form method="post" action="{% url 'user_approve' member.user.pk %}">
+            {% csrf_token %}<button class="button primary">{% translate 'Admin হিসেবে অনুমোদন করুন' %}</button>
+          </form>
+          {% else %}
+          <form method="post" action="{% url 'user_toggle' member.user.pk %}">
+            {% csrf_token %}
+            <button class="button outline{% if member.user.is_active %} team-disable{% endif %}" type="submit">
+              {% if member.user.is_active %}{{ ui.pause }}{% else %}{{ ui.resume }}{% endif %}
+            </button>
+          </form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+    <dl class="team-account-facts">
+      <div><dt>{{ ui.role }}</dt><dd>{{ member.role }}</dd></div>
+      <div><dt>{{ ui.last_login }}</dt><dd>{{ member.user.last_login|date:"j M Y, H:i"|default:ui.never }}</dd></div>
+      <div><dt>{{ ui.delegate }}</dt><dd>{% if delegated %}{{ ui.delegate_yes }}{% else %}{{ ui.delegate_no }}{% endif %}</dd></div>
+    </dl>
+  </section>
+
+  <section class="panel team-panel">
+    <div class="team-panel-head">
+      <div><h2>{{ ui.access_title }}</h2><p>{{ ui.section_help }}</p></div>
+    </div>
+    {% if form %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="team-body team-role-form">
+        {{ form.non_field_errors }}
+        {% if form.role %}
+        <div class="team-role-field">
+          <label for="{{ form.role.id_for_label }}">{{ form.role.label }}</label>
+          {{ form.role }}{{ form.role.errors }}
+        </div>
+        <div class="team-delegate-field">
+          <label>{{ form.manage_users }} <strong>{{ form.manage_users.label }}</strong></label>
+          <p>{{ form.manage_users.help_text }}</p>{{ form.manage_users.errors }}
+        </div>
+        {% endif %}
+      </div>
+    {% endif %}
+      <div class="table-scroll">
+        <table class="team-table team-permissions-table">
+          <thead><tr><th>{{ ui.access_area }}</th><th>{{ ui.effective }}</th>{% if form %}<th>{{ ui.configured }}</th>{% endif %}</tr></thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td>{% if row.field %}<label for="{{ row.field.id_for_label }}">{{ row.name }}</label>{% else %}{{ row.name }}{% endif %}</td>
+              <td><span class="team-status team-level-{{ row.level }}">{{ row.level_name }}</span></td>
+              {% if form %}<td>{{ row.field }}{{ row.field.errors }}</td>{% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="team-body team-access-notes">
+        <p>{{ ui.combined_help }}</p>
+        <p>{{ ui.scope_help }}</p>
+        {% if form %}<button class="button primary" type="submit">{{ ui.save }}</button>{% endif %}
+      </div>
+    {% if form %}</form>{% endif %}
+  </section>
+
+  <section class="panel team-panel">
+    <div class="team-panel-head"><h2>{{ ui.advanced }}</h2></div>
+    <div class="team-body">
+      {% if advanced %}<ul class="team-advanced">{% for item in advanced %}<li>{{ item }}</li>{% endfor %}</ul>
+      {% else %}<p class="muted">{{ ui.no_advanced }}</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="panel team-panel">
+    <div class="team-panel-head"><h2>{{ ui.activity_of }}</h2><a class="button outline" href="{% url 'settings' %}?tab=activity&amp;actor={{ member.user.pk }}&amp;days=">{{ ui.view_activity }}</a></div>
+    {% include "partials/team_activity.html" %}
+  </section>
+</div>
+{% endblock %}

@@ -168,6 +168,7 @@ class AccountingTests(Fixture,TestCase):
         o.refresh_from_db();self.assertEqual(o.outstanding,-100)
         s.order_payment(self.user,o.pk,'refund',100,self.cash,self.day,uuid.uuid4())
         self.assertEqual(summary(self.day,self.day)['net_profit'],-170)
+        self.assertEqual(o.contribution, Decimal('-170.00'))
         self.assertEqual(Inventory.objects.get(product=p).quantity,1);self.assert_balanced()
 
     def test_profit_budget_allocation_is_not_an_expense(self):
@@ -507,7 +508,7 @@ class AdminAccessTests(Fixture, TestCase):
         self.url = f'/settings/users/{self.admin.pk}/access/'
 
     def test_owner_can_grant_and_revoke_full_access_in_same_admin_session(self):
-        self.assertContains(self.client.get('/settings/'), 'পূর্ণ অনুমতি দিন')
+        self.assertContains(self.client.get(f'/settings/users/{self.admin.pk}/'), 'অ্যাকাউন্টের অনুমতি')
         self.assertEqual(self.client.get(self.url).status_code, 405)
         self.assertEqual(self.admin_client.get('/orders/new/').status_code, 200)
         self.assertEqual(self.admin_client.get('/settings/').status_code, 403)
@@ -517,14 +518,14 @@ class AdminAccessTests(Fixture, TestCase):
         with self.assertRaises(ValidationError):
             s.opening_stock(self.admin, product, 1, 50, self.day)
         self.assertRedirects(self.client.post(self.url, {'level': 'full'}), '/settings/')
-        self.assertContains(self.client.get('/settings/'), 'পূর্ণ অনুমতি প্রত্যাহার করুন')
+        self.assertContains(self.client.get(f'/settings/users/{self.admin.pk}/'), 'পূর্ণ Admin')
         self.client.post(self.url, {'level': 'full'})
         self.assertEqual(Audit.objects.filter(action='change_admin_access').count(), 1)
         for path in ['/orders/new/', '/stock/opening/', '/accounts/cash/', '/accounts/journal/', '/accounts/opening/', '/settings/period/']:
             self.assertEqual(self.admin_client.get(path).status_code, 200, path)
-        response = self.admin_client.get('/settings/')
+        self.assertContains(self.admin_client.get('/settings/'), 'ব্যবহারকারী ও অ্যাক্সেস')
+        response = self.admin_client.get('/settings/?tab=workspace')
         self.assertContains(response, 'প্রতিষ্ঠানের তথ্য')
-        self.assertNotContains(response, 'ব্যবহারকারী ও অনুমতি')
         self.assertEqual(self.admin_client.post(self.url, {'level': 'standard'}).status_code, 403)
         self.assertEqual(self.admin_client.get('/settings/users/new/').status_code, 403)
         self.assertEqual(self.admin_client.post('/backups/new/').status_code, 403)

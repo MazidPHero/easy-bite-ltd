@@ -15,7 +15,8 @@ from django.views.decorators.http import require_POST, require_safe
 from . import costing as c
 from .costing_reports import excel_report, pdf_report, report_context
 from .models import Company, CostingSheet, DEFAULT_COMPANY_NAME
-from .services import WRITE_ROLES, role
+from .permissions import allows
+from .services import audit
 from .views import access
 
 logger = logging.getLogger(__name__)
@@ -27,14 +28,14 @@ def worksheet():
 
 
 @require_safe
-@access()
+@access(area="costing")
 @never_cache
 def costing(request):
     data, revision = worksheet()
     labels = c.labels_for(request.LANGUAGE_CODE)
     return render(request, "costing.html", {
         "active": "costing", "title": labels["title"], "subtitle": labels["subtitle"],
-        "labels": labels, "editable": role(request.user) in WRITE_ROLES,
+        "labels": labels, "editable": allows(request.user, "costing", write=True),
         "columns": c.PRODUCT_FIELDS,
         "input_units": {
             "quantity": labels["packet_unit"], "weight": labels["gram_unit"],
@@ -48,7 +49,7 @@ def costing(request):
 
 
 @require_POST
-@access(write=True)
+@access(write=True, area="costing")
 @never_cache
 def save_costing(request):
     labels = c.labels_for(request.LANGUAGE_CODE)
@@ -76,11 +77,12 @@ def save_costing(request):
             sheet.data = data
             sheet.revision += 1
             sheet.save(update_fields=["data", "revision", "updated_at"])
+            audit(request.user, "save_costing", sheet, {"revision": sheet.revision})
     return JsonResponse({"revision": sheet.revision, "result": result})
 
 
 @require_safe
-@access()
+@access(area="costing")
 @never_cache
 def costing_report(request, kind):
     if kind not in {"excel", "pdf", "print"}:
