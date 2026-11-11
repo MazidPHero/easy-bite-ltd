@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.db.models import Q
 from django.forms import formset_factory
 from django.utils import timezone
 from .models import *
@@ -219,10 +220,35 @@ class OrderItemForm(BaseForm):
                 data['price'] = price
         return data
 
+def available_order_combos():
+    today = timezone.localdate()
+    return Combo.objects.filter(active=True).filter(
+        Q(starts__isnull=True) | Q(starts__lte=today),
+        Q(ends__isnull=True) | Q(ends__gte=today),
+    ).order_by('name', 'pk')
+
+
 class OrderComboForm(BaseForm):
-    combo=forms.ModelChoiceField(label=_('কম্বো'),queryset=Combo.objects.filter(active=True))
+    combo=forms.ModelChoiceField(label=_('কম্বো'),queryset=Combo.objects.none())
     quantity=forms.IntegerField(label=_('কম্বো সংখ্যা'),initial=1,min_value=1)
-    gift=forms.ModelChoiceField(label=_('পছন্দের গিফট (প্রযোজ্য হলে)'),queryset=Product.objects.filter(active=True),required=False)
+    gift=forms.ModelChoiceField(label=_('পছন্দের গিফট (প্রযোজ্য হলে)'),queryset=Product.objects.none(),required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['combo'].queryset = available_order_combos()
+        self.fields['combo'].empty_label = label('কম্বো বেছে নিন', 'Select a combo')
+        self.fields['gift'].empty_label = label('গিফট বেছে নিন', 'Select a gift')
+        combo_id = str(self.data.get(self.add_prefix('combo'), ''))
+        if combo_id.isascii() and combo_id.isdecimal() and len(combo_id) <= 19:
+            gift_ids = ComboItem.objects.filter(combo_id=combo_id, gift_choice=True).values('product_id')
+            self.fields['gift'].queryset = Product.objects.filter(active=True, pk__in=gift_ids)
+
+    def clean(self):
+        data = super().clean()
+        combo = data.get('combo')
+        if combo and 'gift' in data and not data['gift'] and combo.items.filter(gift_choice=True).exists():
+            self.add_error('gift', label('এই কম্বোর জন্য একটি গিফট বেছে নিন।', 'Choose a gift for this combo.'))
+        return data
 
 class OpeningForm(DatedForm):
     product=forms.ModelChoiceField(label=_('পণ্য/উপকরণ'),queryset=Product.objects.all())

@@ -235,10 +235,29 @@ def order_new(request):
             'cost': str(cost) if cost is not None else None, 'stock': str(product.available_to_sell),
             'unit': product.get_unit_display(), 'unit_code': product.unit,
         }
+    combo_catalogue = {}
+    for combo in forms.available_order_combos().prefetch_related(
+        Prefetch('items', queryset=ComboItem.objects.select_related('product').order_by('pk')),
+    ):
+        members = list(combo.items.all())
+        paid = [item for item in members if not item.gift]
+        choices = [item for item in members if item.gift_choice]
+        combo_catalogue[str(combo.pk)] = {
+            'price': str(combo.price), 'free_delivery': combo.free_delivery,
+            'ready': bool(paid) and all(item.product.selling_price and item.product.selling_price > 0 for item in paid)
+                and all(item.product.active for item in members if not item.gift_choice)
+                and (not choices or any(item.product.active for item in choices)),
+            'items': [
+                {'id': str(item.product_id), 'name': item.product.name, 'pack_size': item.product.pack_size,
+                 'quantity': str(item.quantity), 'unit': item.product.get_unit_display(),
+                 'gift': item.gift, 'choice': item.gift_choice, 'active': item.product.active}
+                for item in members
+            ],
+        }
     return render(request, 'sales_order_form.html', {
         'title': order_slips.UI['new'], 'active': 'orders', 'form': form,
         'items': items, 'combos': combos, 'catalogue': catalogue,
-        'has_combos': Combo.objects.filter(active=True).exists(),
+        'combo_catalogue': combo_catalogue,
         'ui': order_slips.UI,
     })
 

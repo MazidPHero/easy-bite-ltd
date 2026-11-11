@@ -5,7 +5,7 @@
 .sales-order .field { min-width: 0; margin-bottom: 0; }
 .sales-order .field label { margin-bottom: 4px; }
 .sales-order #id_address { min-height: 60px; }
-.sales-order .sales-item-row { display: block; padding: 12px; margin-bottom: 8px; }
+.sales-order :is(.sales-item-row, .sales-combo-row) { display: block; padding: 12px; margin-bottom: 8px; }
 .sales-item-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(68px, .55fr) minmax(105px, .9fr); gap: 10px; }
 .sales-item-options { margin-top: 8px; }
 .sales-item-options summary { color: var(--green); cursor: pointer; }
@@ -13,7 +13,20 @@
 .sales-optional > summary { cursor: pointer; padding: 15px clamp(14px, 2vw, 24px); font-weight: 700; }
 .sales-add-combo { margin-bottom: 10px; }
 .sales-empty a { color: var(--green); text-decoration: underline; }
-#wallet-fields[hidden] { display: none; }
+.sales-order [hidden] { display: none !important; }
+.sales-combo-preview { margin-top: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff8; }
+.sales-combo-prices { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 8px; }
+.sales-combo-prices div { display: grid; gap: 2px; }
+.sales-combo-prices div span { font-size: .9em; }
+.sales-combo-prices strong, .sales-total-grid dd { font-variant-numeric: tabular-nums; }
+.sales-combo-preview ul { display: flex; flex-wrap: wrap; gap: 6px 24px; padding-inline-start: 18px; margin: 4px 0 0; }
+.sales-delivery-note { margin: 0; color: var(--green); font-weight: 700; }
+.sales-combo-warning { margin: 4px 0 8px; color: #884612; }
+.sales-total-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px 18px; margin: 0; }
+.sales-total-grid dt { color: var(--muted); }
+.sales-total-grid dd { font-weight: 700; margin: 2px 0 0; }
+.sales-parcel-total { color: var(--green); }
+.sales-parcel-total dd { font-size: 1.22em; }
 @media (max-width: 550px) {
   .sales-item-fields { grid-template-columns: 1fr 1fr; }
   .sales-item-fields > :first-child { grid-column: 1 / -1; }

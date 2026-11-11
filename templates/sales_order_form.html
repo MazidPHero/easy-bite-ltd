@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load i18n static %}
 
-{% block head_extra %}<link rel="stylesheet" href="{% static 'sales-order.css' %}?v=1">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'sales-order.css' %}?v=2"><script defer src="{% static 'sales-order.js' %}?v=1"></script>{% endblock %}
 
 {% block content %}
 <form method="post" class="business-form sales-order" id="sales-order-form" novalidate>
@@ -35,7 +35,7 @@
     <summary>{% translate 'কম্বো ও গিফট' %}</summary>
     <div class="form-body">
       {{ combos.management_form }}{{ combos.non_form_errors }}
-      {% if has_combos %}
+      {% if combo_catalogue %}
         <button type="button" class="button outline small-button sales-add-combo" data-add-row>＋ {% translate 'কম্বো যোগ করুন' %}</button>
       {% else %}
         <p class="sales-empty">{{ ui.empty_combos }} {% if can_view.products %}<a href="{% url 'products' %}">{{ ui.manage_catalogue }}</a>{% endif %}</p>
@@ -44,6 +44,7 @@
         {% for row in combos %}{% include 'partials/sales_order_combo.html' %}{% endfor %}
       </div>
       <template data-empty-row>{% include 'partials/sales_order_combo.html' with row=combos.empty_form %}</template>
+      {% if catalogue %}<button type="button" class="button outline small-button" data-add-extra hidden>＋ {{ ui.add_extra }}</button>{% endif %}
     </div>
   </details>
 
@@ -52,6 +53,7 @@
     <div class="form-body form-grid">
       {% include 'partials/sales_order_field.html' with field=form.payment_method %}
       {% include 'partials/sales_order_field.html' with field=form.delivery_charge %}
+      <p class="sales-delivery-note full-field" id="sales-free-delivery" hidden>{{ ui.free_applied }}</p>
       <div class="form-grid full-field" id="wallet-fields">
         {% include 'partials/sales_order_field.html' with field=form.received_amount %}
         {% include 'partials/sales_order_field.html' with field=form.payment_reference %}
@@ -73,10 +75,21 @@
       {% include 'partials/sales_order_field.html' with field=form.notes wide=True %}
     </div>
   </details>
+  <section class="panel sales-panel sales-totals" aria-labelledby="order-total-heading" hidden>
+    <div class="panel-heading"><h2 id="order-total-heading">{{ ui.estimate }}</h2></div>
+    <dl class="form-body sales-total-grid" aria-live="polite">
+      <div data-combo-total-line><dt>{{ ui.combo_subtotal }}</dt><dd data-order-total="combo"></dd></div>
+      <div data-product-total-line><dt>{{ ui.extras_subtotal }}</dt><dd data-order-total="products"></dd></div>
+      <div><dt>{{ ui.delivery }}</dt><dd data-order-total="delivery"></dd></div>
+      <div data-discount-line hidden><dt>{{ ui.discount }}</dt><dd data-order-total="discount"></dd></div>
+      <div class="sales-parcel-total"><dt>{{ ui.total }}</dt><dd data-order-total="total"></dd></div>
+    </dl>
+  </section>
   <div class="form-actions">
     <a class="button outline" href="{% url 'orders' %}">{% translate 'ফিরে যান' %}</a>
     <button type="submit" class="button primary" data-submit>{{ ui.save_order }}</button>
   </div>
 </form>
 {{ catalogue|json_script:'product-catalogue' }}
+{{ combo_catalogue|json_script:'combo-catalogue' }}
 {% endblock %}

@@ -1,9 +1,23 @@
-<div class="item-row">
+<div class="item-row sales-combo-row">
   {{ row.non_field_errors }}
   <div class="form-grid">
     {% include 'partials/sales_order_field.html' with field=row.combo %}
     {% include 'partials/sales_order_field.html' with field=row.quantity %}
-    {% include 'partials/sales_order_field.html' with field=row.gift %}
+    <div data-combo-gift data-gift-placeholder="{{ row.gift.field.empty_label }}"{% if not row.gift.errors and not row.gift.value %} hidden{% endif %}>
+      {% include 'partials/sales_order_field.html' with field=row.gift %}
+    </div>
     {% include 'partials/sales_order_field.html' with field=row.DELETE %}
+  </div>
+  <div class="sales-combo-preview" data-combo-preview hidden>
+    <div class="sales-combo-prices">
+      <div><span>{{ ui.combo_price }}</span><strong data-combo-unit-price></strong></div>
+      <div><span>{{ ui.combo_subtotal }}</span><strong data-combo-subtotal></strong></div>
+      <span class="badge" data-combo-delivery data-free="{{ ui.free }}" data-paid="{{ ui.delivery_applies }}"></span>
+    </div>
+    <p class="sales-combo-warning" data-combo-warning hidden>{{ ui.combo_unavailable_items }}</p>
+    <div data-combo-contents hidden>
+      <strong>{{ ui.combo_items }}</strong>
+      <ul data-combo-items data-gift-label="{{ ui.gift }}"></ul>
+    </div>
   </div>
 </div>
