@@ -215,6 +215,7 @@ class CostingViewsTests(TestCase):
         self.assertContains(history, second.number)
         self.assertContains(history, "Tk 27,560.00")
         self.assertContains(history, "Tk 7,800.00")
+        self.assertContains(history, "Awaiting Stock Receipt", count=2)
         self.assertEqual(Purchase.objects.count(), 0)
         self.assertEqual(Inventory.objects.count(), 0)
 
@@ -236,6 +237,7 @@ class CostingViewsTests(TestCase):
             shipment.refresh_from_db()
 
         self.assertEqual(Purchase.objects.count(), 2)
+        self.assertContains(self.client.get(reverse("costing")), "Stock Received", count=2)
         self.assertEqual(Journal.objects.filter(source="purchase").count(), 2)
         self.assertEqual(first.purchase.total, Decimal("27560"))
         self.assertEqual(second.purchase.total, Decimal("7800"))
