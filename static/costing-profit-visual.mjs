@@ -1,155 +1,97 @@
-const visual = document.querySelector("[data-profit-visual]");
+const canvas = document.querySelector("[data-profit-visual]");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-if (visual) {
-  const sheet = visual.closest("[data-costing]");
-  const panel = visual.closest(".costing-profit-panel");
-  let update = null;
-  let latest = {
-    values: JSON.parse(document.getElementById("costing-state").textContent).result.profit_chart,
-    pending: false,
-  };
-
-  sheet.addEventListener("costing:profit-chart", event => {
-    latest = event.detail;
-    update?.(latest);
-  });
-
+if (canvas && !reducedMotion.matches) {
+  const chart = canvas.closest("[data-profit-comparison]");
   const observer = new IntersectionObserver(async ([entry]) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();
 
-    const canvas = visual.querySelector("canvas");
     try {
       const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
       if (!context) return;
       const THREE = await import("./vendor/three.module.js");
-      update = createChart(THREE, panel, visual, canvas, context);
-      update(latest);
+      createChart(THREE, chart, canvas, context);
     } catch (error) {
-      visual.hidden = true;
-      panel.removeAttribute("data-three-ready");
+      canvas.hidden = true;
+      chart.removeAttribute("data-three-ready");
       console.warn("The costing chart is using its CSS fallback.", error);
     }
   }, { rootMargin: "96px" });
-
-  observer.observe(panel);
+  observer.observe(chart);
 }
 
-function createChart(THREE, panel, host, canvas, context) {
-  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-4, 4, 1.36, -1.36, 0.1, 25);
-  camera.position.set(1.85, 1.65, 10);
-  camera.lookAt(0, 0, 0);
+function createChart(THREE, chart, canvas, context) {
+  const renderer = new THREE.WebGLRenderer({ canvas, context });
+  renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-  const light = new THREE.DirectionalLight(0xffffff, 2.0);
-  light.position.set(-3, 5, 5);
-  scene.add(light, new THREE.HemisphereLight(0xffffff, 0x9eb7ae, 1.5));
-
-  const geometry = new THREE.BoxGeometry(0.85, 1, 0.66);
-  const colors = [
-    ["landed", 0x536f85],
-    ["sales", 0x248879],
-    ["profit", 0x167758],
-  ];
-  const bars = colors.map(([key, color]) => {
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color }));
-    mesh.visible = false;
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(0, 1, 0, 1, 0.1, 10);
+  camera.position.z = 1;
+  const geometry = new THREE.PlaneGeometry(1, 1);
+  const bars = [...chart.querySelectorAll("[data-profit-bar]")].map(track => {
+    const color = getComputedStyle(track).getPropertyValue("--chart-color").trim();
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
     scene.add(mesh);
-    return { key, color, mesh, height: 0 };
+    return { track, mesh, width: 0, fill: 0 };
   });
 
-  const guides = new THREE.Group();
-  const guideMaterial = new THREE.LineBasicMaterial({ color: 0xd7e8e0 });
-  for (const height of [-0.9, -0.45, 0, 0.45, 0.9]) {
-    const positions = [new THREE.Vector3(-3, height, -0.4), new THREE.Vector3(3, height, -0.4)];
-    guides.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(positions), guideMaterial));
-  }
-  scene.add(guides);
-  const baseline = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3, 0, 0), new THREE.Vector3(3, 0, 0)]),
-    new THREE.LineBasicMaterial({ color: 0x9eb8af }),
-  );
-  scene.add(baseline);
-
-  let zero = -0.9;
-  let available = true;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  function paint(baselineHeight, heights) {
-    zero = baselineHeight;
-    baseline.position.y = zero;
-    bars.forEach((bar, index) => {
-      bar.height = heights[index];
-      bar.mesh.visible = Math.abs(bar.height) > 0.001;
-      bar.mesh.scale.y = Math.max(0.001, Math.abs(bar.height));
-      bar.mesh.position.y = zero + bar.height / 2;
-      bar.mesh.material.color.setHex(bar.height < 0 ? 0xb13e34 : bar.color);
-    });
+  function paint() {
+    for (const bar of bars) {
+      const width = bar.width * bar.fill;
+      bar.mesh.visible = width > 0;
+      bar.mesh.scale.x = width;
+      bar.mesh.position.x = width / 2;
+    }
     renderer.render(scene, camera);
   }
 
   function resize() {
-    if (host.hidden || !available) return;
-    const width = host.clientWidth;
-    const height = host.clientHeight;
-    if (!width || !height) return;
-    const halfWidth = 1.36 * width / height;
-    camera.left = -halfWidth;
-    camera.right = halfWidth;
+    renderer.setSize(chart.clientWidth, chart.clientHeight, false);
+    camera.right = chart.clientWidth;
+    camera.bottom = chart.clientHeight;
     camera.updateProjectionMatrix();
-    const spacing = Math.min(2.08, halfWidth * 0.53);
-    bars.forEach((bar, index) => { bar.mesh.position.x = (index - 1) * spacing; });
-    guides.scale.x = baseline.scale.x = Math.min(1.45, halfWidth / 3);
-    renderer.setSize(width, height, false);
-    renderer.render(scene, camera);
+    for (const bar of bars) {
+      bar.width = bar.track.clientWidth;
+      bar.mesh.scale.y = bar.track.clientHeight;
+      bar.mesh.position.y = bar.track.offsetTop + bar.track.clientHeight / 2;
+    }
+    paint();
   }
 
-  const sizeObserver = new ResizeObserver(resize);
-  sizeObserver.observe(host);
-  canvas.addEventListener("webglcontextlost", () => {
-    available = false;
+  function update() {
     renderer.setAnimationLoop(null);
-    sizeObserver.disconnect();
-    host.hidden = true;
-    panel.removeAttribute("data-three-ready");
-  }, { once: true });
-
-  return function update({ values, pending }) {
-    if (!available) return;
-    host.toggleAttribute("data-updating", pending);
-    if (pending) return;
-
-    const amounts = bars.map(bar => values?.[bar.key]).filter(Number.isFinite);
-    host.hidden = !amounts.length;
-    panel.toggleAttribute("data-three-ready", !host.hidden);
-    renderer.setAnimationLoop(null);
-    if (host.hidden) return;
-
+    const from = bars.map(bar => bar.fill);
+    const to = bars.map(bar => parseFloat(bar.track.style.getPropertyValue("--chart-width") || "0") / 100);
     resize();
-    const lower = Math.min(0, ...amounts);
-    const upper = Math.max(0, ...amounts);
-    const unit = 1.8 / (upper - lower || 1);
-    const nextZero = -0.9 - lower * unit;
-    const heights = bars.map(bar => (values?.[bar.key] ?? 0) * unit);
-    const fromZero = zero;
-    const fromHeights = bars.map(bar => bar.height);
-
-    if (reducedMotion.matches || (nextZero === zero && heights.every((height, index) => height === fromHeights[index]))) {
-      paint(nextZero, heights);
+    if (reducedMotion.matches || to.every((fill, index) => fill === from[index])) {
+      bars.forEach((bar, index) => { bar.fill = to[index]; });
+      paint();
       return;
     }
 
     const started = performance.now();
     renderer.setAnimationLoop(now => {
-      const progress = Math.min(1, Math.max(0, (now - started) / 620));
+      const progress = Math.min(1, Math.max(0, (now - started) / 320));
       const eased = 1 - (1 - progress) ** 3;
-      paint(
-        THREE.MathUtils.lerp(fromZero, nextZero, eased),
-        heights.map((height, index) => THREE.MathUtils.lerp(fromHeights[index], height, eased)),
-      );
+      bars.forEach((bar, index) => { bar.fill = THREE.MathUtils.lerp(from[index], to[index], eased); });
+      paint();
       if (progress === 1) renderer.setAnimationLoop(null);
     });
-  };
+  }
+
+  const sheet = chart.closest("[data-costing]");
+  const sizeObserver = new ResizeObserver(resize);
+  canvas.addEventListener("webglcontextlost", () => {
+    renderer.setAnimationLoop(null);
+    sizeObserver.disconnect();
+    sheet.removeEventListener("costing:profit-chart", update);
+    canvas.hidden = true;
+    chart.removeAttribute("data-three-ready");
+  }, { once: true });
+  update();
+  canvas.hidden = false;
+  chart.setAttribute("data-three-ready", "");
+  sizeObserver.observe(chart);
+  sheet.addEventListener("costing:profit-chart", update);
 }

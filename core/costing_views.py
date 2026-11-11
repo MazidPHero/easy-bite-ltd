@@ -42,7 +42,7 @@ def costing(request):
             "buy": labels["currency"], "sell": labels["currency"],
         },
         "metrics": c.SUMMARY_METRICS, "shipping_metrics": c.SHIPPING_METRICS,
-        "profit_amounts": (("landed", "profit_cost"), ("sales", "sales"), ("profit", "profit")),
+        "profit_amounts": (("sales", "sales"), ("landed", "profit_cost")),
         "state": {"data": data, "revision": revision, "default": c.default_data(),
                   "limit": c.MAX_PRODUCTS, "labels": labels, "result": c.present(c.calculate(data), labels)},
     })

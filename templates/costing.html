@@ -3,7 +3,7 @@
 {% load static bite l10n %}
 
 {% block head_extra %}
-<link rel="stylesheet" href="{% static 'costing.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'costing.css' %}?v=6">
 {% endblock %}
 
 {% block heading_actions %}
@@ -66,25 +66,28 @@
 
     <section class="panel costing-panel costing-profit-panel" aria-labelledby="costing-profit-title">
       <h2 id="costing-profit-title">{{ labels.profits }}</h2>
-      <div class="costing-profit-visual" data-profit-visual aria-hidden="true" hidden>
-        <canvas></canvas>
-      </div>
-      <dl class="costing-profit-chart" aria-label="{{ labels.profit_comparison }}">
-        {% for key, label_key in profit_amounts %}
-        <div data-profit-item="{{ key }}">
-          <dt><span class="costing-chart-key" aria-hidden="true"></span>{{ labels|getitem:label_key }}</dt>
-          <dd data-costing-value="{{ key }}">{{ state.result.summary|getitem:key }}</dd>
-          <dd class="costing-chart-track" data-profit-bar="{{ key }}" aria-hidden="true" hidden></dd>
-        </div>
-        {% endfor %}
-      </dl>
-      <dl class="costing-profit-margin">
+      <dl class="costing-profit-summary">
         <div>
+          <dt>{{ labels.profit }}</dt>
+          <dd class="costing-profit-value{% if state.result.profit_chart.profit < 0 %} negative{% endif %}" data-costing-value="profit">{{ state.result.summary.profit }}</dd>
+        </div>
+        <div class="costing-profit-margin">
           <dt>{{ labels.margin }}</dt>
-          <dd data-costing-value="margin">{{ state.result.summary.margin }}</dd>
-          <dd class="costing-chart-track" data-profit-bar="margin" aria-hidden="true" hidden></dd>
+          <dd{% if state.result.profit_chart.margin < 0 %} class="negative"{% endif %} data-costing-value="margin">{{ state.result.summary.margin }}</dd>
         </div>
       </dl>
+      <div class="costing-profit-comparison" data-profit-comparison>
+        <dl class="costing-profit-chart" aria-label="{{ labels.profit_comparison }}">
+          {% for key, label_key in profit_amounts %}
+          <div>
+            <dt>{{ labels|getitem:label_key }}</dt>
+            <dd data-costing-value="{{ key }}">{{ state.result.summary|getitem:key }}</dd>
+            <dd class="costing-chart-track" data-profit-bar="{{ key }}" aria-hidden="true" hidden></dd>
+          </div>
+          {% endfor %}
+        </dl>
+        <canvas class="costing-profit-visual" data-profit-visual aria-hidden="true" hidden></canvas>
+      </div>
       <p class="muted small" data-costing-profit-hint{% if state.result.prices_complete %} hidden{% endif %}>{{ labels.profit_hint }}</p>
     </section>
   </div>
@@ -148,6 +151,6 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script defer src="{% static 'costing.js' %}?v=5"></script>
-<script type="module" src="{% static 'costing-profit-visual.mjs' %}?v=1"></script>
+<script defer src="{% static 'costing.js' %}?v=6"></script>
+<script type="module" src="{% static 'costing-profit-visual.mjs' %}?v=2"></script>
 {% endblock %}

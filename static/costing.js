@@ -16,8 +16,8 @@
   const retry = sheet.querySelector("[data-costing-retry]");
   const refresh = sheet.querySelector("[data-costing-refresh]");
   const profitHint = sheet.querySelector("[data-costing-profit-hint]");
-  const marginBar = sheet.querySelector('[data-profit-bar="margin"]');
-  const amountBars = [...sheet.querySelectorAll("[data-profit-bar]")].filter(bar => bar !== marginBar);
+  const profitComparison = sheet.querySelector("[data-profit-comparison]");
+  const amountBars = [...sheet.querySelectorAll("[data-profit-bar]")];
   let currentRevision = revision;
   let edits = 0;
   let savedEdits = 0;
@@ -117,30 +117,15 @@
     input.select();
   }
 
-  function drawBar(bar, value, lower, upper) {
-    bar.hidden = !Number.isFinite(value);
-    if (bar.hidden) return;
-    const scale = upper - lower || 1;
-    bar.style.setProperty("--chart-zero", (-lower / scale) * 100 + "%");
-    bar.style.setProperty("--chart-start", ((Math.min(0, value) - lower) / scale) * 100 + "%");
-    bar.style.setProperty("--chart-width", (Math.abs(value) / scale) * 100 + "%");
-    bar.classList.toggle("is-loss", value < 0);
-  }
-
-  function drawProfitChart(values, pending) {
-    const amounts = amountBars.map(bar => values?.[bar.dataset.profitBar]).filter(Number.isFinite);
-    const lower = Math.min(0, ...amounts);
-    const upper = Math.max(0, ...amounts);
-    amountBars.forEach(bar => {
-      const value = values?.[bar.dataset.profitBar];
-      drawBar(bar, value, lower, upper);
-      bar.closest("[data-profit-item]").classList.toggle("is-loss", value < 0);
+  function drawProfitChart(values) {
+    const amounts = amountBars.map(bar => values?.[bar.dataset.profitBar]);
+    const largest = Math.max(...amounts);
+    const comparable = amounts.every(Number.isFinite) && largest > 0;
+    amountBars.forEach((bar, index) => {
+      bar.hidden = !comparable;
+      bar.style.setProperty("--chart-width", comparable ? (amounts[index] / largest) * 100 + "%" : "0%");
     });
-
-    const margin = values?.margin;
-    const limit = Math.max(1, Math.abs(margin ?? 0));
-    drawBar(marginBar, margin, -limit, limit);
-    sheet.dispatchEvent(new CustomEvent("costing:profit-chart", { detail: { values, pending } }));
+    sheet.dispatchEvent(new Event("costing:profit-chart"));
   }
 
   function showResult(calculated, pending = false) {
@@ -154,7 +139,8 @@
         output.classList.toggle("negative", output.textContent.startsWith("−"));
       });
     });
-    drawProfitChart(calculated?.profit_chart, pending);
+    profitComparison.toggleAttribute("data-updating", pending);
+    if (!pending) drawProfitChart(calculated?.profit_chart);
     profitHint.hidden = !calculated || calculated.prices_complete || !rows.children.length;
   }
 
@@ -179,6 +165,7 @@
       if (response.status === 409) {
         conflict = true;
         refresh.hidden = false;
+        showResult(null);
         showWarning(labels.conflict);
         setStatus(labels.invalid);
         focusError = false;
@@ -200,6 +187,7 @@
     } catch {
       if (pendingEdits === edits) {
         retry.hidden = false;
+        showResult(null);
         setStatus(labels.failed);
       }
     } finally {

@@ -33,7 +33,7 @@ LABELS = {
     "share": ("প্যাকেটপ্রতি প্যাকেজিং শিপিং", "Packaging shipping per packet"),
     "profits": ("সম্ভাব্য লাভ", "Projected profit"),
     "profit_cost": ("মোট খরচ", "Total cost"),
-    "profit_comparison": ("খরচ, বিক্রয় ও লাভের তুলনা", "Cost, sales and profit comparison"),
+    "profit_comparison": ("বিক্রয় ও খরচের তুলনা", "Sales and cost comparison"),
     "sales": ("মোট বিক্রয়মূল্য", "Total sales revenue"),
     "profit": ("মোট লাভ", "Total profit"),
     "margin": ("লাভের মার্জিন", "Profit margin"),
