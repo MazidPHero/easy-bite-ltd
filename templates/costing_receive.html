@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'costing.css' %}?v=7">
+{% endblock %}
+
+{% block heading_actions %}
+<a class="button outline" href="{% url 'costing_detail' sheet.pk %}">← {{ labels.back_shipment }}</a>
+{% endblock %}
+
+{% block content %}
+<div class="costing">
+  {% if errors %}
+  <div class="notice error" role="alert">
+    {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  <section class="panel shipment-review" aria-labelledby="shipment-review-title">
+    <div class="panel-heading">
+      <h2 id="shipment-review-title">{{ labels.draft_details }}</h2>
+      <strong>{{ total }}</strong>
+    </div>
+    <dl class="shipment-metadata">
+      {% for label, value in metadata %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+    </dl>
+    <div class="table-scroll">
+      <table class="shipment-table">
+        <thead><tr><th scope="col">{{ labels.stock_product }}</th><th scope="col">{{ labels.quantity }}</th><th scope="col">{{ labels.total_cost }}</th></tr></thead>
+        <tbody>
+          {% for line, row, cost in lines %}
+          <tr>
+            <th scope="row">{% if line.product %}{{ line.product }} · {{ line.product.sku }}{% else %}{{ row.name }}{% endif %}</th>
+            <td>{{ line.quantity }}</td><td>{{ cost }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if ready %}
+    <form method="post" class="shipment-confirm">
+      {% csrf_token %}
+      <input type="hidden" name="revision" value="{{ sheet.revision }}">
+      <p class="muted">{{ labels.receive_help }}</p>
+      <label><input type="checkbox" name="confirmed" value="yes" required> {{ labels.receive_check }}</label>
+      <button type="submit" class="button primary" data-submit>{{ labels.confirm_receive }}</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

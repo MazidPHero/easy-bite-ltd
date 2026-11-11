@@ -1,14 +1,17 @@
 
 import io
+from datetime import timedelta
+from decimal import Decimal
 from fractions import Fraction
 
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
+from django.utils import timezone
 from openpyxl import load_workbook
 
 from . import costing as c
-from .models import Company, CostingSheet, Product
+from .models import Account, Company, CostingSheet, Inventory, Journal, Product, Profile, Purchase, StockLot
 
 
 class CalculationTests(SimpleTestCase):
@@ -79,6 +82,16 @@ class CalculationTests(SimpleTestCase):
         self.assertEqual(result["summary"]["packets"], 0)
         self.assertIsNone(result["summary"]["average"])
 
+    def test_booking_rounds_the_shipment_total_once(self):
+        data = c.default_data()
+        data.update(gross_kg="0", rate="0")
+        data["products"] = [
+            {**data["products"][0], "quantity": 1, "weight": "0", "buy": "1.004"},
+            {**data["products"][1], "quantity": 1, "weight": "0", "buy": "1.004"},
+        ]
+        result = c.calculate(c.validate(data))
+        self.assertEqual(c.booked_costs(result), [Decimal("1.01"), Decimal("1.00")])
+
 
 class CostingViewsTests(TestCase):
     @classmethod
@@ -88,14 +101,14 @@ class CostingViewsTests(TestCase):
         cls.viewer = users.create_user("costing-viewer")
         Company.objects.get_or_create(pk=1)
 
-    def save(self, data, revision):
-        return self.client.post(reverse("costing_save"), {"revision": revision, "data": data},
+    def save(self, data, revision, pk=1, **extra):
+        return self.client.post(reverse("costing_shipment_save", args=[pk]), {"revision": revision, "data": data, **extra},
                                 content_type="application/json")
 
     def test_saved_edit_is_shared_and_cannot_overwrite_newer_revision(self):
         self.client.force_login(self.owner)
+        CostingSheet.objects.create(pk=1, data=c.default_data(), legacy=True)
         self.assertContains(self.client.get(reverse("costing")), "৳27,560.00")
-        self.assertFalse(CostingSheet.objects.exists())
         original_products = Product.objects.count()
         data = c.default_data()
         data["products"][0]["sell"] = "230.25"
@@ -111,7 +124,7 @@ class CostingViewsTests(TestCase):
 
         self.client.force_login(self.viewer)
         self.client.cookies["esay_language"] = "en"
-        page = self.client.get(reverse("costing"))
+        page = self.client.get(reverse("costing_detail", args=[1]))
         self.assertContains(page, "Product Costing &amp; Shipping")
         self.assertContains(page, '"sell": "230.25"')
         self.assertEqual(self.save(c.default_data(), saved.json()["revision"]).status_code, 403)
@@ -128,7 +141,7 @@ class CostingViewsTests(TestCase):
 
         for language in ("en", "bn"):
             self.client.cookies["esay_language"] = language
-            page = self.client.get(reverse("costing"))
+            page = self.client.get(reverse("costing_detail", args=[1]))
             self.assertContains(page, 'data-field="name"', count=1)
             self.assertNotContains(page, 'data-field="name_en"')
             products = page.context["state"]["data"]["products"]
@@ -143,6 +156,7 @@ class CostingViewsTests(TestCase):
         excel = reverse("costing_report", args=["excel"])
         self.assertRedirects(self.client.get(excel), f"/login/?next={excel}", fetch_redirect_response=False)
         self.client.force_login(self.owner)
+        CostingSheet.objects.create(pk=1, data=c.default_data(), legacy=True)
         self.client.cookies["esay_language"] = "en"
         data = c.default_data()
         data["products"][0]["name"] = "=1+1"
@@ -160,3 +174,98 @@ class CostingViewsTests(TestCase):
         self.assertContains(report, "Tk 27,560.00")
         self.assertContains(report, "Tk 10,920.00")
         self.assertContains(report, "Print report")
+        self.assertEqual(book["Shipment"]["B2"].value, "SH-0001")
+
+    def test_two_shipments_post_separate_batches_with_their_own_landed_cost(self):
+        Account.objects.create(code="1200", name="Inventory", kind="asset")
+        Account.objects.create(code="2000", name="Supplier balances", kind="liability")
+        self.client.force_login(self.owner)
+        self.client.cookies["esay_language"] = "en"
+        self.assertContains(self.client.get(reverse("costing")), "New shipment")
+        today = timezone.localdate()
+        first_day = today - timedelta(days=18)
+        data = c.default_data()
+        for index, row in enumerate(data["products"], start=1):
+            row["product_id"] = Product.objects.create(sku=f"SKU{index}", name=row["name"]).pk
+
+        def new_shipment():
+            response = self.client.post(reverse("costing_new"))
+            self.assertEqual(response.status_code, 302)
+            shipment = CostingSheet.objects.latest("pk")
+            self.assertEqual(shipment.data["products"], [])
+            self.assertEqual(response.url, reverse("costing_detail", args=[shipment.pk]))
+            return shipment
+
+        first = new_shipment()
+        second = new_shipment()
+        first_details = {"shipment_date": first_day.isoformat(), "supplier": "Supplier One", "reference": "INV-A"}
+        second_details = {"shipment_date": today.isoformat(), "supplier": "Supplier Two", "reference": "INV-B"}
+        later = {"cartons": 1, "gross_kg": "2.6", "rate": "1000",
+                 "products": [{**data["products"][0], "quantity": 40, "buy": "130"}]}
+        self.assertEqual(self.save(data, 0, first.pk, details=first_details).status_code, 200)
+        self.assertEqual(self.save(later, 0, second.pk, details=second_details).status_code, 200)
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertEqual(first.shipment_date, first_day)
+        self.assertEqual(second.shipment_date, today)
+        self.assertEqual(first.data["products"][0]["quantity"], 60)
+        self.assertEqual(second.data["products"][0]["quantity"], 40)
+        history = self.client.get(reverse("costing"))
+        self.assertContains(history, first.number)
+        self.assertContains(history, second.number)
+        self.assertContains(history, "Tk 27,560.00")
+        self.assertContains(history, "Tk 7,800.00")
+        self.assertEqual(Purchase.objects.count(), 0)
+        self.assertEqual(Inventory.objects.count(), 0)
+
+        first_receipt = reverse("costing_receive", args=[first.pk])
+        self.assertContains(self.client.get(first_receipt), "Record stock and purchase")
+        self.assertContains(self.client.post(first_receipt, {"revision": first.revision}), "Tick the confirmation box")
+        self.assertContains(
+            self.client.post(first_receipt, {"revision": "0", "confirmed": "yes"}), "shipment changed",
+        )
+        self.assertEqual(Purchase.objects.count(), 0)
+        for shipment in (first, second):
+            url = reverse("costing_receive", args=[shipment.pk])
+            detail = reverse("costing_detail", args=[shipment.pk])
+            confirmation = {"revision": shipment.revision, "confirmed": "yes"}
+            self.assertRedirects(self.client.post(url, confirmation), detail)
+            self.assertRedirects(self.client.post(url, confirmation), detail)
+            self.assertContains(self.client.get(detail), "View purchase record")
+            self.assertEqual(self.save(shipment.data, shipment.revision + 1, shipment.pk).status_code, 409)
+            shipment.refresh_from_db()
+
+        self.assertEqual(Purchase.objects.count(), 2)
+        self.assertEqual(Journal.objects.filter(source="purchase").count(), 2)
+        self.assertEqual(first.purchase.total, Decimal("27560"))
+        self.assertEqual(second.purchase.total, Decimal("7800"))
+        self.assertEqual(first.purchase.shipping, Decimal("13800"))
+        self.assertEqual(
+            list(first.purchase.items.order_by("id").values_list("allocated_cost", flat=True)),
+            [Decimal("10920"), Decimal("5820"), Decimal("4740"), Decimal("6080")],
+        )
+        product_id = data["products"][0]["product_id"]
+        inventory = Inventory.objects.get(product_id=product_id)
+        self.assertEqual(inventory.quantity, 100)
+        self.assertEqual(inventory.average_cost, Decimal("187.20"))
+        self.assertEqual(list(StockLot.objects.filter(product_id=product_id).order_by("received")
+                              .values_list("received", "quantity")), [(first_day, 60), (today, 40)])
+        self.assertContains(
+            self.client.get(reverse("costing_shipment_report", args=[second.pk, "print"])), "INV-B",
+        )
+
+    def test_receipt_requires_product_mapping_and_purchase_write_permission(self):
+        self.client.force_login(self.owner)
+        self.client.cookies["esay_language"] = "en"
+        sheet = CostingSheet.objects.create(data=c.default_data(), supplier="Test",
+                                           shipment_date=timezone.localdate())
+        url = reverse("costing_receive", args=[sheet.pk])
+        self.assertContains(self.client.post(url, {"revision": "0", "confirmed": "yes"}), "Choose a stock product")
+        self.assertFalse(Purchase.objects.exists())
+        manager = get_user_model().objects.create_user("costing-only")
+        Profile.objects.create(user=manager, role=Profile.ADMIN, permissions={"purchases": 0})
+        self.client.force_login(manager)
+        self.assertNotContains(self.client.get(reverse("costing_detail", args=[sheet.pk])), f'href="{url}"')
+        self.assertEqual(self.client.post(url, {"revision": "0", "confirmed": "yes"}).status_code, 403)
+        self.client.force_login(self.viewer)
+        self.assertEqual(self.client.post(reverse("costing_new")).status_code, 403)

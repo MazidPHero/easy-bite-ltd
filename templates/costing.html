@@ -3,31 +3,57 @@
 {% load static bite l10n %}
 
 {% block head_extra %}
-<link rel="stylesheet" href="{% static 'costing.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'costing.css' %}?v=7">
 {% endblock %}
 
 {% block heading_actions %}
 <div class="button-group costing-actions no-print">
-  <a class="button secondary" data-costing-report href="{% url 'costing_report' 'excel' %}">{{ labels.excel }}</a>
-  <a class="button secondary" data-costing-report href="{% url 'costing_report' 'pdf' %}" target="_blank" rel="noopener">{{ labels.pdf }}</a>
-  <a class="button secondary" data-costing-report href="{% url 'costing_report' 'print' %}" target="_blank" rel="noopener">{{ labels.print }}</a>
+  <a class="button outline" href="{% url 'costing' %}">← {{ labels.history }}</a>
+  <a class="button secondary" data-costing-report href="{% url 'costing_shipment_report' sheet.pk 'excel' %}">{{ labels.excel }}</a>
+  <a class="button secondary" data-costing-report href="{% url 'costing_shipment_report' sheet.pk 'pdf' %}" target="_blank" rel="noopener">{{ labels.pdf }}</a>
+  <a class="button secondary" data-costing-report href="{% url 'costing_shipment_report' sheet.pk 'print' %}" target="_blank" rel="noopener">{{ labels.print }}</a>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="costing" data-costing data-save-url="{% url 'costing_save' %}" data-editable="{{ editable|yesno:'true,false' }}">
+<div class="costing" data-costing data-save-url="{% url 'costing_shipment_save' sheet.pk %}" data-editable="{{ editable|yesno:'true,false' }}">
   {{ state|json_script:"costing-state" }}
   {% csrf_token %}
   <div class="costing-status-row">
-    <p id="costing-status" role="status" aria-live="polite">{% if editable %}{{ labels.autosave }}{% else %}{{ labels.readonly }}{% endif %}</p>
+    <p id="costing-status" role="status" aria-live="polite">
+      {% if editable %}{{ labels.autosave }}{% elif sheet.purchase_id %}{{ labels.received_readonly }}{% else %}{{ labels.readonly }}{% endif %}
+    </p>
     {% if editable %}
     <button class="button secondary" type="button" data-costing-retry hidden>{{ labels.retry }}</button>
     <button class="button secondary" type="button" data-costing-refresh hidden>{{ labels.refresh }}</button>
-    <button class="button primary costing-save" type="button" data-costing-save>{{ labels.save }}</button>
-    <button class="button secondary" type="button" data-costing-reset>{{ labels.reset }}</button>
+    <button class="button {% if can_receive %}outline{% else %}primary{% endif %} costing-save" type="button" data-costing-save>{{ labels.save }}</button>
+    {% if sheet.legacy %}<button class="button secondary" type="button" data-costing-reset>{{ labels.reset }}</button>{% endif %}
+    {% endif %}
+    {% if can_receive %}
+    <a class="button primary shipment-receive" data-costing-receive href="{% url 'costing_receive' sheet.pk %}">{{ labels.receive }}</a>
+    {% elif can_view_purchase %}
+    <a class="button outline" href="{% url 'document_detail' 'purchase' sheet.purchase_id %}">{{ labels.purchase_link }}</a>
     {% endif %}
   </div>
   <p class="notice error" id="costing-warning" role="alert" hidden></p>
+  <section class="panel costing-panel shipment-header" aria-labelledby="shipment-details">
+    <div class="shipment-header-title">
+      <h2 id="shipment-details">{{ labels.draft_details }}</h2>
+      {% if sheet.purchase_id %}<span class="shipment-status shipment-received">{{ labels.received }}</span>
+      {% else %}<span class="shipment-status">{{ labels.draft }}</span>{% endif %}
+    </div>
+    <div class="shipment-fields">
+      <label>{{ labels.shipment_date }}
+        <input type="date" data-shipment-meta="shipment_date" value="{{ sheet.shipment_date|date:'Y-m-d' }}" {% if not editable %}readonly{% endif %}>
+      </label>
+      <label>{{ labels.supplier }}
+        <input type="text" data-shipment-meta="supplier" maxlength="150" value="{{ sheet.supplier }}" {% if not editable %}readonly{% endif %}>
+      </label>
+      <label>{{ labels.reference }}
+        <input type="text" data-shipment-meta="reference" maxlength="100" value="{{ sheet.reference }}" {% if not editable %}readonly{% endif %}>
+      </label>
+    </div>
+  </section>
   <section class="costing-summary" aria-label="{{ labels.summary }}">
     {% for key, kind in metrics %}
     <div class="kpi {% if key == 'landed' %}green{% endif %}">
@@ -120,6 +146,11 @@
           <span class="costing-cell-label" aria-hidden="true">{{ labels.name }}</span>
           <input type="text" maxlength="120" data-field="name" dir="auto" aria-label="{{ labels.name }}" {% if not editable %}readonly{% endif %}>
           {% if editable %}
+          <label class="shipment-product-select">{{ labels.stock_product }}
+            <select data-field="product_id">
+              <option value="">{{ labels.select_product }}</option>
+            </select>
+          </label>
           <div class="costing-row-actions">
             <button type="button" class="button primary costing-save" data-costing-save>{{ labels.save }}</button>
             <button type="button" class="button secondary" data-costing-edit>{{ labels.edit }}</button>
@@ -151,6 +182,6 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script defer src="{% static 'costing.js' %}?v=6"></script>
+<script defer src="{% static 'costing.js' %}?v=7"></script>
 <script type="module" src="{% static 'costing-profit-visual.mjs' %}?v=2"></script>
 {% endblock %}

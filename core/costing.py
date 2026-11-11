@@ -1,5 +1,5 @@
 
-"""Validation and exact landed-cost calculations for the shared planning sheet."""
+"""Validation and exact landed-cost calculations for individual shipments."""
 import re
 from decimal import Decimal
 from fractions import Fraction
@@ -11,6 +11,52 @@ LABELS = {
     "title": ("পণ্য কস্টিং ও শিপিং", "Product Costing & Shipping"),
     "subtitle": ("ক্রয়, শিপিং ও বিক্রয়দর থেকে সম্ভাব্য লাভের হিসাব।",
                  "Plan landed costs and profit using your buying, shipping and selling prices."),
+    "history": ("চালানের তালিকা", "Shipment history"),
+    "history_help": ("চালান খুলে পণ্য, কস্ট ও স্টকে গ্রহণের তথ্য দেখুন।",
+                     "Open a shipment to review its items, costs and stock receipt."),
+    "new": ("নতুন চালান", "New shipment"),
+    "number": ("চালান নম্বর", "Shipment no."),
+    "shipment_date": ("চালানের তারিখ", "Shipment date"),
+    "supplier": ("সরবরাহকারী", "Supplier"),
+    "reference": ("ইনভয়েস / রেফারেন্স", "Invoice / reference"),
+    "status": ("অবস্থা", "Status"),
+    "draft": ("খসড়া", "Draft"),
+    "received": ("স্টকে গৃহীত", "Received into stock"),
+    "no_shipments": ("এখনো কোনো চালান নেই।", "No shipments yet."),
+    "no_matches": ("এই খোঁজে কোনো চালান পাওয়া যায়নি।", "No shipments match your search."),
+    "search": ("চালান নম্বর, সরবরাহকারী বা রেফারেন্স", "Shipment no., supplier or reference"),
+    "filter": ("খুঁজুন", "Search"),
+    "clear_filter": ("সব দেখুন", "Show all"),
+    "previous": ("আগের পৃষ্ঠা", "Previous"),
+    "next": ("পরের পৃষ্ঠা", "Next"),
+    "receive": ("স্টকে গ্রহণ করুন", "Receive into stock"),
+    "receive_review": ("স্টকে গ্রহণের আগে যাচাই করুন", "Review stock receipt"),
+    "confirm_receive": ("স্টক ও ক্রয় রেকর্ড করুন", "Record stock and purchase"),
+    "receive_check": ("আমি পণ্য ও পরিমাণ মিলিয়েছি। এই চালান আগে স্টকে যোগ করা হয়নি।",
+                      "I verified the items and quantities, and this shipment has not already been added to stock."),
+    "receive_help": ("ক্রয়ের বিল তৈরি হবে। টাকা পরিশোধের এন্ট্রি ওই বিল থেকে দিতে পারবেন।",
+                     "A purchase bill will be created. Record payments from that bill."),
+    "receive_required": ("স্টকে গ্রহণের আগে চালানের তারিখ, সরবরাহকারী ও অন্তত একটি পণ্য দিন।",
+                         "Enter the shipment date, supplier and at least one product before receiving stock."),
+    "receive_match": ("স্টকে গ্রহণের জন্য প্রতিটি সারিতে প্যাক/পিস এককের স্টক পণ্য বেছে নিন।",
+                      "Choose a stock product measured in packs/pieces for each row before receiving."),
+    "receive_cost": ("স্টকে গ্রহণের জন্য মোট কস্ট শূন্যের বেশি এবং অনুমোদিত সীমার মধ্যে দিন।",
+                     "The total cost must be positive and within the supported range."),
+    "receive_success": ("চালান, স্টক এবং ক্রয়ের হিসাব সংরক্ষিত হয়েছে।",
+                        "Shipment, stock and purchase were recorded."),
+    "purchase_link": ("ক্রয়ের রেকর্ড দেখুন", "View purchase record"),
+    "stock_product": ("স্টকের পণ্য", "Stock product"),
+    "select_product": ("স্টকের পণ্য বেছে নিন", "Select stock product"),
+    "unknown_product": ("পণ্যটি আর পাওয়া যাচ্ছে না", "Product no longer available"),
+    "draft_details": ("চালানের তথ্য", "Shipment details"),
+    "details_error": ("চালানের তারিখ বা লেখা ঠিক করুন।", "Correct the shipment date or text."),
+    "received_readonly": ("চালানটি স্টকে গৃহীত হয়েছে। এখান থেকে হিসাব ও রিপোর্ট দেখুন।",
+                          "This shipment was received into stock. View its costing and reports here."),
+    "confirm_required": ("স্টকে গ্রহণের আগে নিশ্চিতকরণের ঘরটি টিক দিন।",
+                         "Tick the confirmation box before receiving stock."),
+    "receive_changed": ("চালানটি বদলেছে। তথ্য আবার যাচাই করে স্টকে গ্রহণ করুন।",
+                        "The shipment changed. Review the latest details before receiving it."),
+    "back_shipment": ("চালানে ফিরুন", "Back to shipment"),
     "summary": ("হিসাবের সারাংশ", "Costing summary"),
     "product_count": ("মোট পণ্য", "Total products"),
     "packets": ("মোট প্যাকেট", "Total packets"),
@@ -52,7 +98,7 @@ LABELS = {
     "unit_profit": ("লাভ / প্যাকেট", "Profit / packet"),
     "total_profit": ("মোট লাভ", "Total profit"),
     "add": ("পণ্য যোগ করুন", "Add product"),
-    "save": ("সেভ করুন", "Save"),
+    "save": ("খসড়া সংরক্ষণ", "Save draft"),
     "edit": ("এডিট করুন", "Edit"),
     "delete": ("ডিলিট করুন", "Delete"),
     "delete_prompt": ("কস্টিং শিট থেকে এই পণ্যটি ডিলিট করবেন?",
@@ -126,6 +172,10 @@ def default_data():
     }
 
 
+def empty_shipment():
+    return {"cartons": 0, "gross_kg": "0", "rate": "0", "products": []}
+
+
 class InvalidInputs(ValueError):
     def __init__(self, field, label="number_error"):
         self.field = field
@@ -185,13 +235,19 @@ def validate(data):
         prefix = f"products.{index}."
         if not isinstance(item, dict):
             raise InvalidInputs("products")
-        cleaned["products"].append({
+        row = {
             "name": product_name(item, prefix),
             "quantity": parse_number(item.get("quantity"), prefix + "quantity", whole=True, minimum=1),
             "weight": parse_number(item.get("weight"), prefix + "weight"),
             "buy": parse_number(item.get("buy"), prefix + "buy"),
             "sell": parse_number(item.get("sell"), prefix + "sell", optional=True),
-        })
+        }
+        product_id = item.get("product_id")
+        if product_id not in (None, ""):
+            if type(product_id) not in (str, int) or not re.fullmatch(r"[1-9][0-9]{0,17}", str(product_id)):
+                raise InvalidInputs(prefix + "product_id", "receive_match")
+            row["product_id"] = int(product_id)
+        cleaned["products"].append(row)
     return cleaned
 
 
@@ -238,6 +294,22 @@ def calculate(data):
     }
 
 
+def rounded_units(value, places):
+    scaled = abs(Fraction(value)) * 10 ** places
+    return (2 * scaled.numerator + scaled.denominator) // (2 * scaled.denominator)
+
+
+def booked_costs(result):
+    """Round the shipment once, then distribute the remaining cents across its lines."""
+    values = [row["total_cost"] * 100 for row in result["rows"]]
+    cents = [int(value) for value in values]
+    remaining = rounded_units(result["summary"]["landed"], 2) - sum(cents)
+    priority = sorted(range(len(values)), key=lambda i: values[i] - cents[i], reverse=True)
+    for index in priority[:remaining]:
+        cents[index] += 1
+    return [Decimal(amount).scaleb(-2) for amount in cents]
+
+
 def display(value, kind, labels):
     if value is None:
         return "—"
@@ -250,8 +322,7 @@ def display(value, kind, labels):
         value *= 100
     places = 4 if kind == "number" else 2
     factor = 10 ** places
-    scaled = abs(value) * factor
-    rounded = (2 * scaled.numerator + scaled.denominator) // (2 * scaled.denominator)
+    rounded = rounded_units(value, places)
     sign = "−" if value < 0 and rounded else ""
     whole, cents = divmod(rounded, factor)
     amount = f"{whole:,}.{cents:0{places}d}"

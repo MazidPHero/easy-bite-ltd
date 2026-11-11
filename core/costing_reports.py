@@ -77,6 +77,14 @@ def excel_report(context):
             summary.merge_cells(start_row=summary.max_row, end_row=summary.max_row, start_column=1, end_column=2)
             summary.cell(summary.max_row, 1).alignment = Alignment(wrap_text=True)
             summary.row_dimensions[summary.max_row].height = 30
+    if context.get("shipment_metadata"):
+        shipment = book.create_sheet("Shipment" if english else "চালান")
+        header(shipment, (context["labels"]["draft_details"], context["labels"]["number"]))
+        shipment.column_dimensions["A"].width = 30
+        shipment.column_dimensions["B"].width = 38
+        for label, value in context["shipment_metadata"]:
+            shipment.append([label, value])
+            shipment.cell(shipment.max_row, 2).data_type = "s"
 
     products = book.create_sheet("Products" if english else "পণ্য")
     columns = context["columns"]

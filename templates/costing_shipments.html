@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'costing.css' %}?v=7">
+{% endblock %}
+
+{% block heading_actions %}
+{% if editable %}
+<form method="post" action="{% url 'costing_new' %}">
+  {% csrf_token %}
+  <button type="submit" class="button primary" data-submit>＋ {{ labels.new }}</button>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="costing">
+  <section class="panel shipment-list" aria-labelledby="shipment-history">
+    <div class="panel-heading shipment-list-heading">
+      <h2 id="shipment-history">{{ labels.history }}</h2>
+      <form method="get" class="shipment-search">
+        <input type="search" name="q" value="{{ search }}" maxlength="150" aria-label="{{ labels.search }}" placeholder="{{ labels.search }}">
+        <button type="submit" class="button outline">{{ labels.filter }}</button>
+        {% if search %}<a class="button secondary" href="{% url 'costing' %}">{{ labels.clear_filter }}</a>{% endif %}
+      </form>
+    </div>
+    {% if rows %}
+    <div class="table-scroll">
+      <table class="shipment-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ labels.number }}</th>
+            <th scope="col">{{ labels.shipment_date }}</th>
+            <th scope="col">{{ labels.supplier }}</th>
+            <th scope="col" class="shipment-number">{{ labels.packets }}</th>
+            <th scope="col" class="shipment-number">{{ labels.profit_cost }}</th>
+            <th scope="col">{{ labels.status }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <th scope="row"><a href="{% url 'costing_detail' row.sheet.pk %}">{{ row.sheet.number }}</a></th>
+            <td>{{ row.sheet.shipment_date|date:"j M Y"|default:"—" }}</td>
+            <td>{{ row.sheet.supplier|default:"—" }}{% if row.sheet.reference %}<small>{{ row.sheet.reference }}</small>{% endif %}</td>
+            <td class="shipment-number">{{ row.packets }}</td>
+            <td class="shipment-number">{{ row.total }}</td>
+            <td>
+              {% if row.sheet.purchase_id %}
+              <span class="shipment-status shipment-received">{{ labels.received }}</span>
+              {% else %}
+              <span class="shipment-status">{{ labels.draft }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="panel-empty">{% if search %}{{ labels.no_matches }}{% else %}{{ labels.no_shipments }}{% endif %}</p>
+    {% endif %}
+    {% if page.has_other_pages %}
+    <nav class="shipment-pagination" aria-label="{{ labels.history }}">
+      {% if page.has_previous %}<a class="button outline" href="?q={{ search|urlencode }}&amp;page={{ page.previous_page_number }}">{{ labels.previous }}</a>{% endif %}
+      <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="button outline" href="?q={{ search|urlencode }}&amp;page={{ page.next_page_number }}">{{ labels.next }}</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

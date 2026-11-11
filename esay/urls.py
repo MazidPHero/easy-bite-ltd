@@ -5,6 +5,11 @@ from core import costing_views, views as v
 
 urlpatterns=[
     path('costing/', costing_views.costing, name='costing'),
+    path('costing/new/', costing_views.costing_new, name='costing_new'),
+    path('costing/<int:pk>/', costing_views.costing_detail, name='costing_detail'),
+    path('costing/<int:pk>/save/', costing_views.save_costing, name='costing_shipment_save'),
+    path('costing/<int:pk>/report/<str:kind>/', costing_views.costing_report, name='costing_shipment_report'),
+    path('costing/<int:pk>/receive/', costing_views.costing_receive, name='costing_receive'),
     path('costing/save/', costing_views.save_costing, name='costing_save'),
     path('costing/report/<str:kind>/', costing_views.costing_report, name='costing_report'),
     path('health/',v.health,name='health'),path('setup/',v.setup,name='setup'),

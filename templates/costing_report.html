@@ -39,6 +39,9 @@
 <header>
   <span>{{ company_name }}</span>
   <h1>{{ labels.title }}</h1>
+  <dl>
+    {% for label, value in shipment_metadata %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+  </dl>
   {% if not pdf_render %}
   <button type="button" class="no-print" id="report-print">{{ labels.print }}</button>
   <script>document.querySelector('#report-print').addEventListener('click', () => window.print());</script>

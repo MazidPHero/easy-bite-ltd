@@ -24,6 +24,16 @@ class CostingSheet(models.Model):
     data = models.JSONField(default=default_data)
     revision = models.PositiveIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
+    shipment_date = models.DateField(null=True, blank=True)
+    supplier = models.CharField(max_length=150, blank=True, db_default="")
+    reference = models.CharField(max_length=100, blank=True, db_default="")
+    legacy = models.BooleanField(default=False, db_default=False)
+    purchase = models.OneToOneField("Purchase", on_delete=models.PROTECT, null=True, blank=True,
+                                    related_name="costing_shipment")
+
+    @property
+    def number(self):
+        return f"SH-{self.pk:04d}"
 
 
 class Profile(models.Model):

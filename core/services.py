@@ -149,7 +149,7 @@ def use_budget(allocation, amount, date, source, description):
     AllocationUsage.objects.get_or_create(source=source, defaults={'allocation': allocation, 'date': date, 'amount': amount, 'description': description[:200]})
 
 @transaction.atomic
-def create_purchase(user, header, lines, token):
+def create_purchase(user, header, lines, token, *, landed_values=None):
     writer(user)
     request_lock(token)
     existing = Purchase.objects.filter(token=token).first()
@@ -161,14 +161,19 @@ def create_purchase(user, header, lines, token):
     require(exchange > 0, _('বিনিময় হার শূন্যের বেশি হতে হবে।'))
     bases = []
     for line in lines:
-        require(quantity(line['quantity']) > 0 and decimal(line['rate']) > 0, _('ক্রয়ের পরিমাণ ও দর শূন্যের বেশি দিন।'))
-        bases.append(money(quantity(line['quantity']) * decimal(line['rate']) * exchange))
+        qty, rate = quantity(line['quantity']), decimal(line['rate'])
+        require(qty > 0 and (rate > 0 if landed_values is None else rate >= 0),
+                _('ক্রয়ের পরিমাণ ও দর যাচাই করুন।'))
+        bases.append(money(qty * rate * exchange))
     extras = sum(money(header.get(x, 0)) for x in ['shipping','duty','transport'])
     require(extras >= 0, _('খরচ ঋণাত্মক হতে পারে না।'))
-    shares = allocate(extras, bases)
-    purchase = Purchase.objects.create(token=token, date=date, supplier=header['supplier'], reference=header.get('reference',''), currency=header.get('currency','BDT'), exchange_rate=exchange, shipping=money(header.get('shipping',0)), duty=money(header.get('duty',0)), transport=money(header.get('transport',0)), total=sum(bases)+extras, notes=header.get('notes',''), actor=user)
-    for i, line in enumerate(lines):
-        value = bases[i] + shares[i]
+    if landed_values is None:
+        landed_values = [base + share for base, share in zip(bases, allocate(extras, bases))]
+    else:
+        require(len(landed_values) == len(lines) and all(value >= 0 for value in landed_values),
+                _('চালানের পণ্যভিত্তিক কস্ট যাচাই করুন।'))
+    purchase = Purchase.objects.create(token=token, date=date, supplier=header['supplier'], reference=header.get('reference',''), currency=header.get('currency','BDT'), exchange_rate=exchange, shipping=money(header.get('shipping',0)), duty=money(header.get('duty',0)), transport=money(header.get('transport',0)), total=sum(landed_values), notes=header.get('notes',''), actor=user)
+    for i, (line, value) in enumerate(zip(lines, landed_values)):
         batch = line.get('batch') or f'PUR-{purchase.pk}-{i+1}'
         PurchaseLine.objects.create(purchase=purchase, product=line['product'], quantity=quantity(line['quantity']), rate=line['rate'], allocated_cost=value, batch=batch, expiry=line.get('expiry'))
         receive(user, line['product'], line['quantity'], value, date, f'purchase:{purchase.pk}', batch, line.get('expiry'))

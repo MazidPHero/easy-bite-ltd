@@ -3,7 +3,7 @@
   const sheet = document.querySelector("[data-costing]");
   if (!sheet) return;
 
-  const { data, revision, default: defaults, limit, labels, result } =
+  const { data, revision, default: defaults, catalogue = [], limit, labels, result } =
     JSON.parse(document.querySelector("#costing-state").textContent);
   const editable = sheet.dataset.editable === "true";
   const rows = sheet.querySelector("[data-costing-rows]");
@@ -11,7 +11,9 @@
   const status = document.querySelector("#costing-status");
   const productStatus = sheet.querySelector("[data-costing-product-status]");
   const warning = document.querySelector("#costing-warning");
-  const reports = [...document.querySelectorAll("[data-costing-report]")];
+  const savedLinks = [...document.querySelectorAll("[data-costing-report], [data-costing-receive]")];
+  const shipmentDetails = [...sheet.querySelectorAll("[data-shipment-meta]")];
+  const stockProducts = new Map(catalogue.map(product => [product.id, product]));
   const add = sheet.querySelector("[data-costing-add]");
   const retry = sheet.querySelector("[data-costing-retry]");
   const refresh = sheet.querySelector("[data-costing-refresh]");
@@ -41,6 +43,14 @@
   function appendRow(product) {
     const fragment = template.content.cloneNode(true);
     const row = fragment.querySelector("tr");
+    const stockSelect = row.querySelector('[data-field="product_id"]');
+    if (stockSelect) {
+      for (const entry of catalogue) stockSelect.add(new Option(entry.label, entry.id));
+      if (product.product_id && !stockProducts.has(String(product.product_id))) {
+        stockSelect.add(new Option(labels.unknown_product, product.product_id));
+      }
+      stockSelect.dataset.selected = product.product_id ?? "";
+    }
     row.querySelectorAll("[data-field]").forEach(input => {
       input.value = product[input.dataset.field] ?? "";
     });
@@ -72,11 +82,23 @@
     return values;
   }
 
-  function setReports(enabled) {
-    reports.forEach(link => {
+  function setSavedLinks(enabled) {
+    savedLinks.forEach(link => {
       link.setAttribute("aria-disabled", String(!enabled));
       link.tabIndex = enabled ? 0 : -1;
     });
+  }
+
+  function fillStockProduct(select) {
+    const row = select.closest("tr");
+    const product = stockProducts.get(select.value);
+    const previous = stockProducts.get(select.dataset.selected);
+    select.dataset.selected = select.value;
+    if (!product) return;
+    const name = row.querySelector('[data-field="name"]');
+    const sell = row.querySelector('[data-field="sell"]');
+    if (!name.value || name.value === previous?.name) name.value = product.name;
+    if (!sell.value || sell.value === previous?.sell) sell.value = product.sell;
   }
 
   function showWarning(message = "", field = "") {
@@ -93,7 +115,8 @@
     const match = /^products\.(\d+)\.(\w+)$/.exec(field);
     const input = match
       ? rows.children[Number(match[1])]?.querySelector('[data-field="' + match[2] + '"]')
-      : field ? [...sheet.querySelectorAll("[data-shipment]")].find(el => el.dataset.shipment === field) : null;
+      : field ? [...sheet.querySelectorAll("[data-shipment], [data-shipment-meta]")]
+        .find(el => (el.dataset.shipment || el.dataset.shipmentMeta) === field) : null;
     if (input) {
       input.setAttribute("aria-invalid", "true");
       input.setAttribute("aria-describedby", warning.id);
@@ -152,13 +175,16 @@
     retry.hidden = true;
     setStatus(labels.saving);
     try {
+      const details = shipmentDetails.length
+        ? Object.fromEntries(shipmentDetails.map(input => [input.dataset.shipmentMeta, input.value]))
+        : undefined;
       const response = await fetch(sheet.dataset.saveUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "X-CSRFToken": sheet.querySelector("[name=csrfmiddlewaretoken]").value,
         },
-        body: JSON.stringify({ revision: currentRevision, data: snapshot() }),
+        body: JSON.stringify({ revision: currentRevision, data: snapshot(), details }),
         credentials: "same-origin",
       });
       const payload = await response.json();
@@ -183,7 +209,7 @@
       if (focusError && invalidInput) focusInput(invalidInput);
       focusError = false;
       setStatus(response.ok ? labels.saved : labels.invalid);
-      setReports(response.ok && !payload.result.warning);
+      setSavedLinks(response.ok && !payload.result.warning);
     } catch {
       if (pendingEdits === edits) {
         retry.hidden = false;
@@ -201,7 +227,7 @@
     edits += 1;
     updateControls();
     showResult(null, true);
-    setReports(false);
+    setSavedLinks(false);
     if (conflict) return;
     retry.hidden = true;
     showWarning();
@@ -213,16 +239,20 @@
   loadInputs(data);
   showResult(result);
   showWarning(labels[result.warning]);
-  setReports(!result.warning);
-  reports.forEach(link => link.addEventListener("click", event => {
+  setSavedLinks(!result.warning);
+  savedLinks.forEach(link => link.addEventListener("click", event => {
     if (link.getAttribute("aria-disabled") === "true") event.preventDefault();
   }));
   if (!editable) return;
   sheet.addEventListener("input", event => {
-    if (event.target.matches("[data-field], [data-shipment]")) changed();
+    if (event.target.matches("[data-field], [data-shipment], [data-shipment-meta]")) changed();
   });
   sheet.addEventListener("change", event => {
-    if (event.target.matches("[data-field], [data-shipment]")) void save();
+    if (event.target.matches('[data-field="product_id"]')) {
+      fillStockProduct(event.target);
+      changed();
+    }
+    if (event.target.matches("[data-field], [data-shipment], [data-shipment-meta]")) void save();
   });
   sheet.addEventListener("click", event => {
     const button = event.target.closest("[data-costing-save]");
@@ -258,9 +288,10 @@
   add.addEventListener("click", () => {
     const row = appendRow({ quantity: 1 });
     changed();
-    editRow(row);
+    if (catalogue.length) focusInput(row.querySelector('[data-field="product_id"]'));
+    else editRow(row);
   });
-  sheet.querySelector("[data-costing-reset]").addEventListener("click", () => {
+  sheet.querySelector("[data-costing-reset]")?.addEventListener("click", () => {
     if (!window.confirm(labels.reset_prompt)) return;
     loadInputs(defaults);
     changed();
