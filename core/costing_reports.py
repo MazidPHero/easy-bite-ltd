@@ -22,20 +22,25 @@ FORMATS = {"weight": "#,##0.00", "number": "#,##0.####",
            "count": "#,##0", "percent": "0.00%"}
 
 
-def report_context(data, labels, language, company_name):
+def report_context(data, labels, language, company_name, products):
     result = c.calculate(data)
     metrics = [*c.SUMMARY_METRICS, ("cartons", "count"), ("rate", "money"),
                *c.SHIPPING_METRICS, *c.PROFIT_METRICS]
     summary = {**result["summary"], "cartons": data["cartons"], "rate": data["rate"]}
-    rows = [[(source | calculated)[key] for key, _ in c.PRODUCT_FIELDS]
-            for source, calculated in zip(data["products"], result["rows"])]
+    columns = [(labels[key], kind) for key, kind in c.PRODUCT_FIELDS]
+    columns.extend((labels[key], "name") for key in ("sku", "pack_size", "expiry"))
+    rows = []
+    for source, calculated in zip(data["products"], result["rows"]):
+        product = products.get(source.get("product_id"))
+        rows.append([*(source.get(key, calculated.get(key)) for key, _ in c.PRODUCT_FIELDS),
+                     product.sku if product else "", product.pack_size if product else "", source.get("expiry", "")])
     return {
         "language": language, "labels": labels, "company_name": company_name,
-        "columns": [(labels[key], kind) for key, kind in c.PRODUCT_FIELDS],
+        "columns": columns,
         "metrics": [(labels[key], kind, summary[key]) for key, kind in metrics],
         "rows": rows,
         "display_metrics": [(labels[key], c.display(summary[key], kind, labels)) for key, kind in metrics],
-        "display_rows": [[c.display(value, kind, labels) for value, (_, kind) in zip(row, c.PRODUCT_FIELDS)]
+        "display_rows": [[c.display(value, kind, labels) for value, (_, kind) in zip(row, columns)]
                          for row in rows],
         "show_profit_hint": bool(rows) and not result["prices_complete"],
         "warning": labels.get(result["warning"], ""),

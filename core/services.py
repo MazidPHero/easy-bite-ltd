@@ -52,6 +52,27 @@ def account(code): return Account.objects.get(code=str(code), active=True)
 def request_lock(token):
     with transaction.get_connection().cursor() as cursor: cursor.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))',[str(token)])
 
+
+def next_product_sku():
+    codes = Product.objects.filter(sku__iregex=r'^EB-[0-9]+$').values_list('sku', flat=True)
+    serial = max((int(code[3:]) for code in codes if len(code) <= 15), default=0) + 1
+    return f'EB-{serial:04d}'
+
+
+@transaction.atomic
+def save_product_form(user, form):
+    request_lock('product-sku')
+    if not form.is_valid():
+        return None
+    product = form.save(commit=False)
+    new = product._state.adding
+    if not product.sku:
+        product.sku = next_product_sku()
+    product.save()
+    Inventory.objects.get_or_create(product=product)
+    audit(user, 'add_product' if new else 'edit_product', product, {'fields': form.changed_data})
+    return product
+
 def allocate(total, weights):
     """Allocate cents deterministically; preserve the exact total."""
     total = money(total)

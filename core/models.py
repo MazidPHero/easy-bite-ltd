@@ -114,7 +114,7 @@ class Product(models.Model):
     class Meta:
         ordering = ['name']
         constraints = [models.CheckConstraint(condition=Q(selling_price__isnull=True) | Q(selling_price__gte=0), name='positive_sale_price')]
-    def __str__(self): return f'{self.name} · {self.pack_size or self.get_unit_display()}'
+    def __str__(self): return f'{self.name} · {self.pack_size or self.get_unit_display()} · {self.sku}'
 
 class Inventory(models.Model):
     product = models.OneToOneField(Product, on_delete=models.PROTECT, related_name='inventory')

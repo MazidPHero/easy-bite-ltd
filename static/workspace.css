@@ -335,3 +335,4 @@
     .sidebar, .topbar, .auth-card { background: #f8fdf8; -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
 }
+.catalogue-photo { object-fit: cover; border-radius: 7px; vertical-align: middle; margin-inline-end: 6px; }

@@ -47,13 +47,36 @@ class ProductForm(ModelForm):
             'selling_price': forms.TextInput(attrs={'inputmode': 'decimal', 'placeholder': '230.25'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance._state.adding:
+            self.fields['sku'].required = False
+            self.fields['sku'].widget.attrs['placeholder'] = 'EB-0001'
+
+    def clean_sku(self):
+        sku = self.cleaned_data['sku'].strip()
+        if sku == self.instance.sku or not sku:
+            return sku
+        sku = sku.upper()
+        if Product.objects.filter(sku__iexact=sku).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError(_('এই পণ্য কোডটি ইতিমধ্যে ব্যবহার হয়েছে।'))
+        return sku
+
     def clean(self):
         data=super().clean()
-        if data.get('active') and data.get('kind')=='finished' and data.get('selling_price') is None: self.add_error('selling_price',_('পণ্য চালু করতে বিক্রয়দর দিন।'))
-        if data.get('low_stock',0)<0: self.add_error('low_stock',_('শূন্য বা বেশি দিন।'))
+        if data.get('active') and data.get('kind', self.instance.kind)=='finished' and data.get('selling_price') is None: self.add_error('selling_price',_('পণ্য চালু করতে বিক্রয়দর দিন।'))
+        if (data.get('low_stock') or 0)<0: self.add_error('low_stock',_('শূন্য বা বেশি দিন।'))
         photo=data.get('photo')
         if photo and hasattr(photo,'size') and photo.size>5*1024*1024: self.add_error('photo',_('ছবির সর্বোচ্চ আকার ৫ MB।'))
         return data
+
+class ShipmentProductForm(ProductForm):
+    class Meta(ProductForm.Meta):
+        fields = ['sku', 'name', 'pack_size', 'selling_price', 'photo', 'active']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['pack_size'].required = True
 
 class ComboForm(ModelForm):
     class Meta:

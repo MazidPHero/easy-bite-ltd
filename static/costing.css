@@ -40,7 +40,26 @@
 .shipment-header-title h2 { margin: 0; }
 .shipment-fields, .shipment-metadata { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .shipment-fields label, .shipment-product-select { display: grid; gap: 5px; }
-.shipment-product-select { max-width: 390px; margin-top: 8px; }
+.shipment-product-select { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.costing .shipment-product-select input { width: auto; flex: 1 1 165px; }
+.shipment-product-select select { min-width: 0; width: auto; flex: 1 1 230px; }
+.shipment-product-preview { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-weight: 650; color: var(--green-dark); }
+.shipment-product-preview img { width: 38px; height: 38px; object-fit: cover; border-radius: 7px; }
+.shipment-expiry { display: grid; gap: 4px; max-width: 210px; margin-top: 8px; }
+.shipment-product-dialog {
+  width: min(640px, calc(100vw - 28px));
+  max-height: 90vh;
+  overflow: auto;
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #f8fbf9;
+  color: var(--ink);
+}
+.shipment-product-dialog::backdrop { background: #102e27a8; }
+.shipment-product-dialog h2, .shipment-product-dialog .form-grid { margin-bottom: 14px; }
+.shipment-product-dialog .notice p { margin: 4px 0; }
+.costing .shipment-product-dialog input[type="checkbox"] { width: auto; }
 .shipment-metadata { margin: 0; padding: 14px 20px; }
 .shipment-metadata dt { color: var(--muted); }
 .shipment-metadata dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }

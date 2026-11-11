@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static bite %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'stock.css' %}?v=1">{% endblock %}
+{% block heading_actions %}<a class="button outline" href="{% url 'stock' %}">← {{ ui.back }}</a>{% endblock %}
+{% block content %}
+<section class="panel stock-panel" aria-label="{{ ui.product }}">{% include 'partials/stock_balances.html' %}</section>
+<section class="panel stock-panel">
+  <div class="panel-heading"><h2>{{ ui.batches }}</h2></div>
+  {% include 'partials/stock_batches.html' %}
+  {% if lots.has_other_pages %}
+  <nav class="stock-pagination" aria-label="{{ ui.batches }}">
+    {% if lots.has_previous %}<a class="button outline" href="?batches={{ lots.previous_page_number }}&amp;movements={{ movements.number }}">{{ ui.previous }}</a>{% endif %}
+    <span>{{ lots.number }} / {{ lots.paginator.num_pages }}</span>
+    {% if lots.has_next %}<a class="button outline" href="?batches={{ lots.next_page_number }}&amp;movements={{ movements.number }}">{{ ui.next }}</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+<section class="panel stock-panel">
+  <div class="panel-heading"><h2>{{ ui.movement }}</h2></div>
+  <div class="table-scroll"><table class="stock-table">
+    <thead><tr><th scope="col">{{ ui.date }}</th><th scope="col">{{ ui.source }}</th><th scope="col">{{ ui.location }}</th><th scope="col">{{ ui.quantity }}</th><th scope="col">{{ ui.value }}</th></tr></thead>
+    <tbody>
+    {% for movement in movements %}
+    <tr>
+      <td>{{ movement.date|date:"j M Y" }}</td>
+      <td>{% with record=sources|getitem:movement.source %}{% include 'partials/stock_source.html' %}{% endwith %}</td>
+      <td>{% if movement.location == 'transit' %}{{ ui.transit }}{% else %}{{ ui.warehouse }}{% endif %}</td>
+      <td>{% if movement.quantity > 0 %}+{% endif %}{{ movement.quantity|qty }}</td>
+      <td>{{ movement.value|taka }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="panel-empty">{{ ui.no_movements }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if movements.has_other_pages %}
+  <nav class="stock-pagination" aria-label="{{ ui.movement }}">
+    {% if movements.has_previous %}<a class="button outline" href="?movements={{ movements.previous_page_number }}&amp;batches={{ lots.number }}">{{ ui.previous }}</a>{% endif %}
+    <span>{{ movements.number }} / {{ movements.paginator.num_pages }}</span>
+    {% if movements.has_next %}<a class="button outline" href="?movements={{ movements.next_page_number }}&amp;batches={{ lots.number }}">{{ ui.next }}</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

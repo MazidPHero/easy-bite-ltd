@@ -1,6 +1,7 @@
 
 """Validation and exact landed-cost calculations for individual shipments."""
 import re
+from datetime import date
 from decimal import Decimal
 from fractions import Fraction
 
@@ -47,6 +48,19 @@ LABELS = {
     "purchase_link": ("ক্রয়ের রেকর্ড দেখুন", "View purchase record"),
     "stock_product": ("স্টকের পণ্য", "Stock product"),
     "select_product": ("স্টকের পণ্য বেছে নিন", "Select stock product"),
+    "product_search": ("নাম বা SKU দিয়ে খুঁজুন", "Search by name or SKU"),
+    "new_product": ("নতুন পণ্য সেটআপ", "Set up new product"),
+    "product_setup_failed": ("পণ্য সংরক্ষণ করা যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।", "Product could not be saved. Check the details and try again."),
+    "close": ("বন্ধ করুন", "Close"),
+    "save_product": ("পণ্য সংরক্ষণ করুন", "Save product"),
+    "expiry": ("মেয়াদ শেষ", "Expiry date"),
+    "expiry_error": ("মেয়াদ শেষ হওয়ার সঠিক তারিখ দিন।", "Enter a valid expiry date."),
+    "sku": ("পণ্যের কোড (SKU)", "Product code (SKU)"),
+    "sku_hint": ("খালি রাখলে কোড তৈরি হবে।", "Leave blank to generate a code."),
+    "pack_size": ("প্যাক সাইজ", "Pack size"),
+    "product_price": ("বিক্রয়দর", "Selling price"),
+    "photo": ("পণ্যের ছবি", "Product photo"),
+    "orderable": ("অর্ডারের জন্য চালু", "Available for orders"),
     "unknown_product": ("পণ্যটি আর পাওয়া যাচ্ছে না", "Product no longer available"),
     "draft_details": ("চালানের তথ্য", "Shipment details"),
     "details_error": ("চালানের তারিখ বা লেখা ঠিক করুন।", "Correct the shipment date or text."),
@@ -247,6 +261,15 @@ def validate(data):
             if type(product_id) not in (str, int) or not re.fullmatch(r"[1-9][0-9]{0,17}", str(product_id)):
                 raise InvalidInputs(prefix + "product_id", "receive_match")
             row["product_id"] = int(product_id)
+        expiry = item.get("expiry")
+        if expiry not in (None, ""):
+            try:
+                parsed = date.fromisoformat(expiry)
+                if parsed.isoformat() != expiry:
+                    raise ValueError
+            except (TypeError, ValueError):
+                raise InvalidInputs(prefix + "expiry", "expiry_error") from None
+            row["expiry"] = expiry
         cleaned["products"].append(row)
     return cleaned
 

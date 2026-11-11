@@ -3,15 +3,18 @@ import io
 from datetime import timedelta
 from decimal import Decimal
 from fractions import Fraction
+from tempfile import TemporaryDirectory
 
 from django.contrib.auth import get_user_model
-from django.test import SimpleTestCase, TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
+from PIL import Image
 
 from . import costing as c
-from .models import Account, Company, CostingSheet, Inventory, Journal, Product, Profile, Purchase, StockLot
+from .models import Account, Company, CostingSheet, Inventory, Journal, Product, Profile, Purchase, StockLot, StockMovement
 
 
 class CalculationTests(SimpleTestCase):
@@ -187,6 +190,8 @@ class CostingViewsTests(TestCase):
         data = c.default_data()
         for index, row in enumerate(data["products"], start=1):
             row["product_id"] = Product.objects.create(sku=f"SKU{index}", name=row["name"]).pk
+        expiry = today + timedelta(days=30)
+        data["products"][0]["expiry"] = expiry.isoformat()
 
         def new_shipment():
             response = self.client.post(reverse("costing_new"))
@@ -252,9 +257,58 @@ class CostingViewsTests(TestCase):
         self.assertEqual(inventory.average_cost, Decimal("187.20"))
         self.assertEqual(list(StockLot.objects.filter(product_id=product_id).order_by("received")
                               .values_list("received", "quantity")), [(first_day, 60), (today, 40)])
+        self.assertEqual(StockLot.objects.get(product_id=product_id, received=first_day).expiry, expiry)
+        stock = self.client.get(reverse("stock_product", args=[product_id]))
+        self.assertContains(stock, first.number)
+        self.assertContains(stock, second.number)
+        self.assertEqual(stock.context["products"][0].available_to_sell, 100)
         self.assertContains(
             self.client.get(reverse("costing_shipment_report", args=[second.pk, "print"])), "INV-B",
         )
+        excel = self.client.get(reverse("costing_shipment_report", args=[second.pk, "excel"]))
+        book = load_workbook(io.BytesIO(b"".join(excel.streaming_content)))
+        self.assertEqual(book["Products"]["M2"].value, "SKU1")
+        self.assertEqual(book["Products"]["O2"].value, expiry.isoformat())
+
+    def test_create_catalogue_product_from_shipment_with_photo_and_generated_sku(self):
+        sheet = CostingSheet.objects.create(data=c.empty_shipment())
+        self.client.force_login(self.owner)
+        url = reverse("costing_product_new", args=[sheet.pk])
+        png = io.BytesIO()
+        Image.new("RGB", (2, 2), color="green").save(png, format="PNG")
+        with TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=folder):
+            response = self.client.post(url, {"name": "New Mix", "pack_size": "50 g",
+                                             "selling_price": "340", "photo": SimpleUploadedFile("mix.png", png.getvalue())})
+            self.assertEqual(response.status_code, 201, response.content)
+            product = response.json()["product"]
+            self.assertEqual(product["weight"], "50")
+            self.assertEqual(product["sku"], "EB-0001")
+            self.assertIn("/media/products/mix", product["photo"])
+            self.assertEqual(Inventory.objects.get(product_id=product["id"]).quantity, 0)
+            self.assertContains(self.client.get(reverse("stock")), product["photo"])
+            second = self.client.post(url, {"name": "New Mix", "pack_size": "100 g"})
+            self.assertEqual(second.json()["product"]["sku"], "EB-0002")
+            self.assertEqual(self.client.post(url, {"name": "Other", "pack_size": "25 g", "sku": "eb-0001"}).status_code, 400)
+        manager = get_user_model().objects.create_user("shipment-no-catalogue")
+        Profile.objects.create(user=manager, role=Profile.ADMIN, permissions={"products": 0})
+        self.client.force_login(manager)
+        self.assertEqual(self.client.post(url, {"name": "Other", "pack_size": "50 g"}).status_code, 403)
+
+    def test_stock_keeps_same_named_skus_separate_and_excludes_expired_packs(self):
+        today = timezone.localdate()
+        first = Product.objects.create(name="Same name", sku="SAME-50", pack_size="50 g")
+        second = Product.objects.create(name="Same name", sku="SAME-100", pack_size="100 g")
+        Inventory.objects.create(product=first, quantity=15, reserved=3)
+        StockLot.objects.create(product=first, batch="OLD", source="opening:old", quantity=5, remaining=5,
+                                received=today - timedelta(days=3), expiry=today - timedelta(days=1))
+        StockLot.objects.create(product=first, batch="FRESH", source="opening:fresh", quantity=10,
+                                remaining=10, received=today)
+        StockMovement.objects.create(product=first, date=today, location="transit", source="order:1",
+                                     quantity=2, value=10, actor=self.owner)
+        self.client.force_login(self.owner)
+        products = {product.sku: product for product in self.client.get(reverse("stock")).context["products"]}
+        self.assertEqual((products[first.sku].available_to_sell, products[first.sku].in_transit), (7, 2))
+        self.assertEqual((products[second.sku].available_to_sell, products[second.sku].in_transit), (0, 0))
 
     def test_receipt_requires_product_mapping_and_purchase_write_permission(self):
         self.client.force_login(self.owner)

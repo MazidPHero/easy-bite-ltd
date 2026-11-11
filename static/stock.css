@@ -1,0 +1,19 @@
+.stock-panel { overflow: hidden; }
+.stock-toolbar, .stock-toolbar form, .stock-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.stock-toolbar form { flex: 0 1 380px; }
+.stock-toolbar input { flex: 1 1 160px; width: auto; }
+.stock-table th, .stock-table td { padding: 11px 10px; text-align: start; }
+.stock-table thead th { white-space: nowrap; }
+.stock-table td { font-variant-numeric: tabular-nums; }
+.stock-product { display: flex; align-items: center; gap: 10px; min-width: 155px; color: var(--ink); }
+.stock-product:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.stock-product img, .stock-thumbnail { width: 44px; height: 44px; object-fit: cover; border-radius: 9px; flex: none; }
+.stock-thumbnail { display: grid; place-items: center; background: #e2eee7; color: #1a6248; font-weight: 700; }
+.stock-product small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.stock-available { color: var(--green-dark); font-weight: 700; }
+.stock-pagination { justify-content: center; padding: 14px; }

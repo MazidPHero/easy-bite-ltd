@@ -3,7 +3,7 @@
 {% load static bite l10n %}
 
 {% block head_extra %}
-<link rel="stylesheet" href="{% static 'costing.css' %}?v=7">
+<link rel="stylesheet" href="{% static 'costing.css' %}?v=8">
 {% endblock %}
 
 {% block heading_actions %}
@@ -145,12 +145,19 @@
         <td class="costing-name">
           <span class="costing-cell-label" aria-hidden="true">{{ labels.name }}</span>
           <input type="text" maxlength="120" data-field="name" dir="auto" aria-label="{{ labels.name }}" {% if not editable %}readonly{% endif %}>
-          {% if editable %}
-          <label class="shipment-product-select">{{ labels.stock_product }}
-            <select data-field="product_id">
-              <option value="">{{ labels.select_product }}</option>
-            </select>
+          <div class="shipment-product-preview" data-product-preview hidden>
+            <img data-product-image alt="" width="38" height="38" hidden>
+            <span data-product-code></span>
+          </div>
+          <label class="shipment-expiry">{{ labels.expiry }}
+            <input type="date" data-field="expiry" {% if not editable %}readonly{% endif %}>
           </label>
+          {% if editable %}
+          <div class="shipment-product-select">
+            <input type="search" data-product-search aria-label="{{ labels.product_search }}" placeholder="{{ labels.product_search }}" autocomplete="off">
+            <select data-field="product_id" aria-label="{{ labels.stock_product }}"><option value="">{{ labels.select_product }}</option></select>
+            {% if product_form %}<button type="button" class="button outline small-button" data-product-new>＋ {{ labels.new_product }}</button>{% endif %}
+          </div>
           <div class="costing-row-actions">
             <button type="button" class="button primary costing-save" data-costing-save>{{ labels.save }}</button>
             <button type="button" class="button secondary" data-costing-edit>{{ labels.edit }}</button>
@@ -179,9 +186,31 @@
       </tr>
     </template>
   </section>
+  {% if product_form %}
+  <dialog class="shipment-product-dialog" data-product-dialog aria-labelledby="shipment-new-product">
+    <form action="{% url 'costing_product_new' sheet.pk %}" method="dialog" data-product-form>
+      {% csrf_token %}
+      <h2 id="shipment-new-product">{{ labels.new_product }}</h2>
+      <div class="notice error" data-product-errors role="alert" hidden></div>
+      <div class="form-grid">
+        {% for field in product_form %}
+        <div class="field {% if field.name == 'active' %}checkbox-field{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="button-group">
+        <button type="button" class="button outline" data-product-close>{{ labels.close }}</button>
+        <button type="submit" class="button primary">{{ labels.save_product }}</button>
+      </div>
+    </form>
+  </dialog>
+  {% endif %}
 </div>
 {% endblock %}
 {% block scripts %}
-<script defer src="{% static 'costing.js' %}?v=7"></script>
+<script defer src="{% static 'costing.js' %}?v=8"></script>
 <script type="module" src="{% static 'costing-profit-visual.mjs' %}?v=2"></script>
 {% endblock %}

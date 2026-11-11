@@ -26,12 +26,12 @@
     </dl>
     <div class="table-scroll">
       <table class="shipment-table">
-        <thead><tr><th scope="col">{{ labels.stock_product }}</th><th scope="col">{{ labels.quantity }}</th><th scope="col">{{ labels.total_cost }}</th></tr></thead>
+        <thead><tr><th scope="col">{{ labels.stock_product }}</th><th scope="col">{{ labels.quantity }}</th><th scope="col">{{ labels.expiry }}</th><th scope="col">{{ labels.total_cost }}</th></tr></thead>
         <tbody>
           {% for line, row, cost in lines %}
           <tr>
-            <th scope="row">{% if line.product %}{{ line.product }} · {{ line.product.sku }}{% else %}{{ row.name }}{% endif %}</th>
-            <td>{{ line.quantity }}</td><td>{{ cost }}</td>
+            <th scope="row">{% if line.product %}{{ line.product }}{% else %}{{ row.name }}{% endif %}</th>
+            <td>{{ line.quantity }}</td><td>{{ line.expiry|date:"j M Y"|default:"—" }}</td><td>{{ cost }}</td>
           </tr>
           {% endfor %}
         </tbody>

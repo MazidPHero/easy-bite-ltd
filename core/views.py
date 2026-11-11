@@ -27,6 +27,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .models import *
 from . import services as svc
 from . import forms, permissions, team
+from . import stock_tracking as warehouse
 from .analytics import summary,balances,daily_chart,cashflow,account_totals
 from .reporting import export_report,backup,validate_backup
 
@@ -136,10 +137,10 @@ def dashboard(request):
     requested_preset = request.GET.get('preset')
     selected_preset = requested_preset if requested_preset in matching_presets else next(iter(matching_presets), None)
     stats=summary(start,end);balance=balances(end)
-    low=Inventory.objects.filter(product__active=True,quantity__lte=F('product__low_stock')).select_related('product')[:5]
+    low=warehouse.with_stock(Product.objects.filter(active=True), today).filter(available_to_sell__lte=F('low_stock'))[:5]
     expiry=StockLot.objects.filter(remaining__gt=0,expiry__lte=today+timedelta(days=30)).select_related('product')[:5]
     orders=Order.objects.prefetch_related('items','payments','returns__items')[:6]
-    best=OrderLine.objects.filter(order__delivered_on__range=(start,end)).values('name').annotate(sales=Sum('net'),units=Sum('quantity')).order_by('-sales')[:5]
+    best=OrderLine.objects.filter(order__delivered_on__range=(start,end)).values('product_id','product__name','product__sku').annotate(sales=Sum('net'),units=Sum('quantity')).order_by('-sales')[:5]
     recentjobs=JobRun.objects.first()
     revision=Audit.objects.order_by('-id').values_list('id',flat=True).first() or 0
     context={'active':'dashboard','title':_('ব্যবসার আজকের চিত্র'),'subtitle':_('প্রতিটি অর্ডার থেকে পুরো ব্যবসার হিসাব—এক জায়গায়।'),'start':start,'end':end,'stats':stats,'balance':balance,'chart':daily_chart(chartstart,end),'low':low,'expiry':expiry,'recent_orders':orders,'best':best,'last_job':recentjobs,'last_backup':Backup.objects.first(),'today':today,'presets':presets,'selected_preset':selected_preset,'needs_setup':not Inventory.objects.filter(quantity__gt=0).exists()}
@@ -156,7 +157,7 @@ def listing(request,title,subtitle,active,columns,rows,actions=(),extra=None):
 @access(area="products")
 def products(request):
     query=request.GET.get('q','')
-    products=Product.objects.select_related('inventory').filter(Q(name__icontains=query)|Q(sku__icontains=query))
+    products=warehouse.with_stock(Product.objects.filter(Q(name__icontains=query)|Q(sku__icontains=query)), timezone.localdate())
     combos=Combo.objects.prefetch_related('items__product').all()
     return render(request,'products.html',{'title':_('পণ্য ও কম্বো'),'subtitle':_('নিজের ক্যাটালগ, প্যাক সাইজ ও অফার পরিচালনা করুন।'),'active':'products','products':products,'combos':combos,'query':query})
 
@@ -164,9 +165,7 @@ def products(request):
 def product_form(request,pk=None):
     obj=get_object_or_404(Product,pk=pk) if pk else None
     form=forms.ProductForm(request.POST or None,request.FILES or None,instance=obj)
-    if request.method=='POST' and form.is_valid():
-        with transaction.atomic():
-            obj=form.save();Inventory.objects.get_or_create(product=obj);svc.audit(request.user,'edit_product' if pk else 'add_product',obj,{'fields':form.changed_data})
+    if request.method=='POST' and svc.save_product_form(request.user, form):
         messages.success(request,_('পণ্য সংরক্ষিত হয়েছে।'));return redirect('products')
     return render(request,'form.html',{'title':_('পণ্য সম্পাদনা') if pk else _('নতুন পণ্য'),'active':'products','form':form,'back':reverse('products'),'description':_('কস্ট শুরুর স্টক, ক্রয় বা উৎপাদন থেকে আসবে। শুধু বিক্রয়দর পরিবর্তনে পুরোনো অর্ডার বদলাবে না।')})
 
@@ -225,7 +224,15 @@ def order_new(request):
             order=svc.create_order(request.user,form.cleaned_data,clean_rows(items),[(x['combo'].pk,x['quantity'],x['gift'].pk if x.get('gift') else None) for x in clean_rows(combos)],form.cleaned_data['token'])
             messages.success(request,_('অর্ডার খসড়া হিসেবে সংরক্ষিত। কনফার্ম করলে স্টক রিজার্ভ হবে।'));return redirect('order_detail',pk=order.pk)
         except ValidationError as exc: fail(form,exc)
-    catalogue={str(p.pk):{'price':str(p.selling_price) if p.selling_price is not None else '', 'cost':str(p.inventory.average_cost) if p.inventory.average_cost is not None else None,'stock':str(p.inventory.available),'unit':p.get_unit_display()} for p in Product.objects.filter(active=True).select_related('inventory')}
+    catalogue = {}
+    for product in warehouse.with_stock(Product.objects.filter(active=True), timezone.localdate()):
+        inventory = getattr(product, 'inventory', None)
+        cost = inventory.average_cost if inventory else None
+        catalogue[str(product.pk)] = {
+            'price': str(product.selling_price) if product.selling_price is not None else '',
+            'cost': str(cost) if cost is not None else None, 'stock': str(product.available_to_sell),
+            'unit': product.get_unit_display(),
+        }
     return render(request,'form.html',{'title':_('নতুন অর্ডার'),'active':'orders','form':form,'formsets':[{'formset':items,'title':_('একক / অতিরিক্ত পণ্য'),'button':_('পণ্য যোগ করুন')},{'formset':combos,'title':_('কম্বো ও গিফট'),'button':_('কম্বো যোগ করুন')}],'catalogue':catalogue,'back':reverse('orders'),'description':_('কাস্টমারের ডেলিভারি চার্জ ও নিজের কুরিয়ার খরচ আলাদা দিন। ফ্রি ডেলিভারি কম্বো যোগ করলে কাস্টমারের চার্জ স্বয়ংক্রিয়ভাবে শূন্য হবে।')})
 
 @access(area="orders")
@@ -317,11 +324,32 @@ def purchase_new(request):
 
 @access(area="stock")
 def stock(request):
-    products=Inventory.objects.select_related('product').order_by('product__name')
-    lots=StockLot.objects.filter(remaining__gt=0).select_related('product')
-    productions=Production.objects.select_related('product').order_by('-date','-id')[:15]
-    transit=StockMovement.objects.filter(location='transit').values('product__name').annotate(q=Sum('quantity'),v=Sum('value')).exclude(q=0)
-    return render(request,'stock.html',{'title':_('উৎপাদন ও স্টক'),'subtitle':_('কাঁচামাল থেকে তৈরি প্যাক—পরিমাণ ও প্রকৃত মূল্য।'),'active':'stock','inventory':products,'lots':lots[:50],'productions':productions,'transit':transit,'today':timezone.localdate()})
+    today = timezone.localdate()
+    query = request.GET.get("q", "").strip()[:150]
+    search = Q(name__icontains=query) | Q(sku__icontains=query)
+    products = warehouse.with_stock(Product.objects.filter(search).order_by("name", "sku"), today, transit=True)
+    page = Paginator(products, 30).get_page(request.GET.get("page"))
+    lots = list(StockLot.objects.filter(remaining__gt=0, product__in=Product.objects.filter(search))
+                .select_related("product")[:50])
+    productions = Production.objects.select_related("product").order_by("-date", "-id")[:15]
+    return render(request, "stock.html", {
+        "title": _("উৎপাদন ও স্টক"), "subtitle": _("কাঁচামাল থেকে তৈরি প্যাক—পরিমাণ ও প্রকৃত মূল্য।"),
+        "active": "stock", "products": page, "page": page, "lots": lots, "productions": productions,
+        "today": today, "query": query, "ui": warehouse.UI, "sources": warehouse.source_records(request.user, lots),
+    })
+
+
+@access(area="stock")
+def stock_product(request, pk):
+    today = timezone.localdate()
+    product = get_object_or_404(warehouse.with_stock(Product.objects.all(), today, transit=True), pk=pk)
+    lots = Paginator(product.lots.order_by("-received", "-id"), 25).get_page(request.GET.get("batches"))
+    movements = Paginator(StockMovement.objects.filter(product=product), 30).get_page(request.GET.get("movements"))
+    return render(request, "stock_product.html", {
+        "active": "stock", "title": product.name, "subtitle": product.sku, "products": [product],
+        "lots": lots, "movements": movements, "today": today, "ui": warehouse.UI,
+        "sources": warehouse.source_records(request.user, [*lots, *movements]),
+    })
 
 @access(full=True, write=True, area="stock")
 def opening(request):

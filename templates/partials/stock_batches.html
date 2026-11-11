@@ -1,0 +1,23 @@
+{% load bite %}
+<div class="table-scroll">
+  <table class="stock-table">
+    <thead><tr>
+      {% if show_product %}<th scope="col">{{ ui.product }}</th>{% endif %}
+      <th scope="col">{{ ui.batch }}</th><th scope="col">{{ ui.source }}</th><th scope="col">{{ ui.date }}</th>
+      <th scope="col">{{ ui.received }}</th><th scope="col">{{ ui.remaining }}</th><th scope="col">{{ ui.expiry }}</th>
+    </tr></thead>
+    <tbody>
+    {% for lot in lots %}
+    <tr>
+      {% if show_product %}<td><a href="{% url 'stock_product' lot.product_id %}">{{ lot.product.name }} <small class="block muted">{{ lot.product.sku }}</small></a></td>{% endif %}
+      <td>{{ lot.batch }}</td>
+      <td>{% with record=sources|getitem:lot.source %}{% include 'partials/stock_source.html' %}{% endwith %}</td>
+      <td>{{ lot.received|date:"j M Y" }}</td><td>{{ lot.quantity|qty }}</td><td>{{ lot.remaining|qty }}</td>
+      <td{% if lot.expiry and lot.expiry < today %} class="negative"{% endif %}>{{ lot.expiry|date:"j M Y"|default:"—" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="{% if show_product %}7{% else %}6{% endif %}" class="panel-empty">{{ ui.no_batches }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>

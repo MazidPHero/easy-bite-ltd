@@ -2,8 +2,10 @@
 """Authenticated views for the costing worksheet and its reports."""
 import json
 import logging
+import re
 import subprocess
 import uuid
+from datetime import date
 from decimal import Decimal
 
 from django import forms
@@ -15,14 +17,16 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from . import costing as c
+from .forms import ShipmentProductForm
 from .costing_reports import excel_report, pdf_report, report_context
 from .models import Company, CostingSheet, DEFAULT_COMPANY_NAME, Product
 from .permissions import allows
-from .services import audit, create_purchase
+from .services import audit, create_purchase, save_product_form
 from .views import access, forbidden
 
 logger = logging.getLogger(__name__)
@@ -36,6 +40,50 @@ class ShipmentDetails(forms.Form):
 
 def stock_products():
     return Product.objects.filter(unit="pack")
+
+
+def product_choice(product):
+    size = re.fullmatch(r'\s*([0-9]+(?:\.[0-9]+)?)\s*(g|gm|gram|গ্রাম|kg|কেজি)\s*',
+                        product.pack_size.translate(c.BN_DIGITS), re.IGNORECASE)
+    weight = ""
+    if size:
+        grams = Decimal(size[1]) * (1000 if size[2].lower() in {"kg", "কেজি"} else 1)
+        if grams > 0 and grams < 10**9 and grams.normalize().as_tuple().exponent >= -4:
+            weight = format(grams.normalize(), "f")
+    return {
+        "id": str(product.pk), "label": str(product), "name": product.name[:120],
+        "sku": product.sku, "size": product.pack_size, "weight": weight,
+        "photo": reverse("media", args=[product.photo.name]) if product.photo else "",
+        "sell": str(product.selling_price) if product.selling_price is not None else "",
+    }
+
+
+def shipment_product_form(labels, *args):
+    form = ShipmentProductForm(*args)
+    for field, key in {"name": "name", "sku": "sku", "pack_size": "pack_size",
+                       "selling_price": "product_price", "photo": "photo", "active": "orderable"}.items():
+        form.fields[field].label = labels[key]
+    form.fields["sku"].help_text = labels["sku_hint"]
+    form.fields["photo"].widget.attrs["accept"] = "image/*"
+    return form
+
+
+@require_POST
+@access(write=True, area="costing")
+@transaction.atomic
+def costing_product_new(request, pk):
+    if not allows(request.user, "products", write=True):
+        return forbidden(request)
+    sheet = get_object_or_404(CostingSheet.objects.select_for_update(), pk=pk)
+    labels = c.labels_for(request.LANGUAGE_CODE)
+    if sheet.purchase_id:
+        return JsonResponse({"errors": [labels["received_readonly"]]}, status=409)
+    form = shipment_product_form(labels, request.POST, request.FILES)
+    product = save_product_form(request.user, form)
+    if product is None:
+        return JsonResponse({"errors": [f"{form.fields[key].label}: {error}"
+                                       for key in form.fields for error in form.errors.get(key, [])]}, status=400)
+    return JsonResponse({"product": product_choice(product)}, status=201)
 
 
 def shipment_metadata(sheet, labels):
@@ -92,16 +140,13 @@ def costing_detail(request, pk):
     data = c.validate(sheet.data)
     labels = c.labels_for(request.LANGUAGE_CODE)
     editable = not sheet.purchase_id and allows(request.user, "costing", write=True)
-    products = []
-    if editable:
-        products = [
-            {"id": str(product.pk), "label": f"{product} · {product.sku}", "name": product.name[:120],
-             "sell": str(product.selling_price) if product.selling_price is not None else ""}
-            for product in stock_products()
-        ]
+    products = stock_products()
+    if not editable:
+        products = products.filter(pk__in=[row.get("product_id") for row in data["products"] if row.get("product_id")])
     return render(request, "costing.html", {
         "active": "costing", "title": sheet.number, "subtitle": labels["title"], "sheet": sheet,
         "labels": labels, "editable": editable,
+        "product_form": shipment_product_form(labels) if editable and allows(request.user, "products", write=True) else None,
         "can_receive": editable and allows(request.user, "purchases", write=True),
         "can_view_purchase": sheet.purchase_id and allows(request.user, "purchases"),
         "columns": c.PRODUCT_FIELDS,
@@ -112,7 +157,7 @@ def costing_detail(request, pk):
         "metrics": c.SUMMARY_METRICS, "shipping_metrics": c.SHIPPING_METRICS,
         "profit_amounts": (("sales", "sales"), ("landed", "profit_cost")),
         "state": {"data": data, "revision": sheet.revision, "default": c.default_data() if sheet.legacy else None,
-                  "catalogue": products,
+                  "catalogue": [product_choice(product) for product in products],
                   "limit": c.MAX_PRODUCTS, "labels": labels, "result": c.present(c.calculate(data), labels)},
     })
 
@@ -185,7 +230,8 @@ def costing_receive(request, pk):
     products = {product.pk: product for product in products.filter(pk__in=product_ids).order_by("pk")}
     lines = [
         {"product": products.get(row.get("product_id")), "quantity": row["quantity"],
-         "rate": row["buy"], "batch": f"{sheet.number}-{index}"}
+         "rate": row["buy"], "batch": f"{sheet.number}-{index}",
+         "expiry": date.fromisoformat(row["expiry"]) if row.get("expiry") else None}
         for index, row in enumerate(data["products"], start=1)
     ]
     errors = []
@@ -251,7 +297,8 @@ def costing_report(request, kind, pk=1):
     labels = c.labels_for(language)
     company = Company.objects.first()
     company_name = company.name if company else DEFAULT_COMPANY_NAME
-    context = report_context(data, labels, language, company_name)
+    products = Product.objects.in_bulk([row["product_id"] for row in data["products"] if row.get("product_id")])
+    context = report_context(data, labels, language, company_name, products)
     context["shipment_metadata"] = shipment_metadata(sheet, labels)
     filename = f"easy-bite-{sheet.number.lower()}"
     if kind == "excel":

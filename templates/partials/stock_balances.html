@@ -1,0 +1,29 @@
+{% load bite %}
+<div class="table-scroll">
+  <table class="stock-table">
+    <thead><tr>
+      <th scope="col">{{ ui.product }}</th><th scope="col">{{ ui.pack }}</th><th scope="col">{{ ui.unit }}</th>
+      <th scope="col">{{ ui.on_hand }}</th><th scope="col">{{ ui.reserved }}</th><th scope="col">{{ ui.available }}</th>
+      <th scope="col">{{ ui.transit }}</th><th scope="col">{{ ui.cost }}</th><th scope="col">{{ ui.value }}</th>
+    </tr></thead>
+    <tbody>
+    {% for product in products %}
+    <tr>
+      <td>
+        <a class="stock-product" href="{% url 'stock_product' product.pk %}">
+          {% if product.photo %}<img src="{% url 'media' product.photo.name %}" alt="" width="44" height="44" loading="lazy">
+          {% else %}<span class="stock-thumbnail" aria-hidden="true">{{ product.name|first }}</span>{% endif %}
+          <span><strong>{{ product.name }}</strong><small>{{ product.sku }}</small></span>
+        </a>
+      </td>
+      <td>{{ product.pack_size|default:"—" }}</td><td>{% if product.unit == "pack" %}{{ ui.pieces }}{% else %}{{ product.get_unit_display }}{% endif %}</td>
+      <td>{{ product.inventory.quantity|default:0|qty }}</td><td>{{ product.inventory.reserved|default:0|qty }}</td>
+      <td class="stock-available">{{ product.available_to_sell|qty }}</td><td>{{ product.in_transit|qty }}</td>
+      <td>{% if product.inventory %}{{ product.inventory.average_cost|taka }}{% else %}—{% endif %}</td><td>{{ product.inventory.value|default:0|taka }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="9" class="panel-empty">{{ ui.none }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>

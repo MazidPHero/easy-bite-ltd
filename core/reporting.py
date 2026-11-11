@@ -89,9 +89,15 @@ def export_report(start,end,kind='custom',regenerate=False):
     orders=list(Order.objects.filter(date__range=(start,end)).prefetch_related('items','payments','returns__items'))
     sheet(wb,'Orders',['অর্ডার','তারিখ','গ্রাহক','ফোন','অবস্থা','পণ্যের বিক্রি','ডেলিভারি চার্জ','মোট','কুরিয়ার খরচ','প্যাকেজিং','COD ফি','জমা','বাকি / রিফান্ড','অর্ডারের অবদান','কুরিয়ার খরচ সম্পূর্ণ'],[(o.number,o.date,o.customer,o.phone,o.get_state_display(),o.goods_total,o.delivery_charge,o.total,o.courier_cost,o.parcel_cost,o.cod_fee,o.collected,o.outstanding,o.contribution,o.courier_cost is not None) for o in orders],title)
     sheet(wb,'Order Items',['অর্ডার','কোড','পণ্য','প্যাক','পরিমাণ','বিক্রয়দর','ছাড়','নেট বিক্রি','কস্ট','আইটেম লাভ','গিফট','কম্বো'],[(o.number,x.sku,x.name,x.pack_size,x.quantity,x.unit_price,x.discount,x.net,x.cost,x.margin,x.gift,x.combo_name) for o in orders for x in o.items.all()],title)
-    purchases=Purchase.objects.filter(date__range=(start,end)).prefetch_related('items__product')
-    sheet(wb,'Purchases',['তারিখ','বিল','সরবরাহকারী','মুদ্রা','বিনিময় হার','পণ্য','পরিমাণ','দর','বরাদ্দসহ কস্ট','ব্যাচ','মেয়াদ','বিলের মোট','পরিশোধ'],[(p.date,p.pk,p.supplier,p.currency,p.exchange_rate,x.product.name,x.quantity,x.rate,x.allocated_cost,x.batch,x.expiry,p.total,p.paid) for p in purchases for x in p.items.all()],title)
-    sheet(wb,'Production',['তারিখ','ব্যাচ','পণ্য','আউটপুট','শুকনো ওজন (গ্রাম)','শ্রম','বিদ্যুৎ','অন্য খরচ','অস্বাভাবিক ক্ষতি','আউটপুট কস্ট','পরিশোধ'],[(p.date,p.batch,p.product.name,p.output_quantity,p.dry_weight,p.labor,p.electricity,p.other_cost,p.abnormal_loss,p.total_cost,p.overhead_paid) for p in Production.objects.filter(date__range=(start,end)).select_related('product')],title)
+    purchases=Purchase.objects.filter(date__range=(start,end)).select_related('costing_shipment').prefetch_related('items__product')
+    purchase_rows = (
+        (p.date, p.pk, p.supplier, p.currency, p.exchange_rate, line.product.name, line.quantity,
+         line.rate, line.allocated_cost, line.batch, line.expiry, p.total, p.paid, line.product.sku,
+         getattr(getattr(p, 'costing_shipment', None), 'number', ''))
+        for p in purchases for line in p.items.all()
+    )
+    sheet(wb,'Purchases',['তারিখ','বিল','সরবরাহকারী','মুদ্রা','বিনিময় হার','পণ্য','পরিমাণ','দর','বরাদ্দসহ কস্ট','ব্যাচ','মেয়াদ','বিলের মোট','পরিশোধ','পণ্যের কোড','চালান'],purchase_rows,title)
+    sheet(wb,'Production',['তারিখ','ব্যাচ','পণ্য','আউটপুট','শুকনো ওজন (গ্রাম)','শ্রম','বিদ্যুৎ','অন্য খরচ','অস্বাভাবিক ক্ষতি','আউটপুট কস্ট','পরিশোধ','পণ্যের কোড'],[(p.date,p.batch,p.product.name,p.output_quantity,p.dry_weight,p.labor,p.electricity,p.other_cost,p.abnormal_loss,p.total_cost,p.overhead_paid,p.product.sku) for p in Production.objects.filter(date__range=(start,end)).select_related('product')],title)
     moves=StockMovement.objects.filter(date__lte=end).values('product__sku','product__name','location').annotate(q=__import__('django.db.models',fromlist=['Sum']).Sum('quantity'),v=__import__('django.db.models',fromlist=['Sum']).Sum('value'))
     sheet(wb,'Stock',['কোড','পণ্য','অবস্থান','শেষ তারিখে পরিমাণ','শেষ তারিখে মূল্য'],[(r['product__sku'],r['product__name'],r['location'],r['q'],r['v']) for r in moves],title)
     retrows=[(r.date,r.order.number,r.reason,x.line.name,x.quantity,x.resellable,x.revenue,x.cost,r.delivery_refund,r.courier_cost) for r in Return.objects.filter(date__range=(start,end)).select_related('order').prefetch_related('items__line') for x in r.items.all()]
