@@ -22,6 +22,7 @@ UI = {
     "active": access.label("চালু", "Active"),
     "pending": access.label("অনুমোদন বাকি", "Pending approval"),
     "inactive": access.label("বন্ধ", "Disabled"),
+    "deleted": access.label("মুছে ফেলা", "Deleted"),
     "all": access.label("সব ব্যবহারকারী", "All users"),
     "search": access.label("নাম বা ইউজারনেম খুঁজুন", "Find by name or username"),
     "apply": access.label("দেখুন", "Apply"),
@@ -84,7 +85,18 @@ UI = {
     "connection_url": access.label("Easy Bite খুলুন", "Open Easy Bite"),
     "never": access.label("এখনও নেই", "None yet"),
     "pause": access.label("অ্যাকাউন্ট বন্ধ করুন", "Disable account"),
-    "resume": access.label("অ্যাকাউন্ট চালু করুন", "Enable account"),
+    "resume": access.label("অ্যাকাউন্ট চালু করুন", "Activate account"),
+    "activated": access.label("অ্যাকাউন্ট চালু হয়েছে।", "Account activated."),
+    "disabled": access.label("অ্যাকাউন্ট বন্ধ হয়েছে।", "Account disabled."),
+    "delete": access.label("অ্যাকাউন্ট মুছুন", "Delete account"),
+    "delete_help": access.label(
+        "এই অ্যাকাউন্টের লগইন স্থায়ীভাবে বন্ধ হবে। আগের কাজ ও হিসাবের ইতিহাস থাকবে এবং ইউজারনেমটি সংরক্ষিত থাকবে।",
+        "This account will permanently lose sign-in access. Its activity and accounting history will be retained, and its username will stay reserved.",
+    ),
+    "confirm_username": access.label("নিশ্চিত করতে নিচের ইউজারনেমটি লিখুন।", "Enter the username shown below to confirm."),
+    "wrong_username": access.label("ইউজারনেম মেলেনি। আবার লিখুন।", "The username did not match. Try again."),
+    "deleted_message": access.label("অ্যাকাউন্ট মুছে ফেলা হয়েছে।", "Account deleted."),
+    "cancel": access.label("বাতিল", "Cancel"),
     "audit_note": access.label("এখানে সংরক্ষণ, অনুমতি পরিবর্তন ও অন্যান্য রেকর্ড হওয়া কাজ দেখা যায়।", "Review saved changes, access updates and other recorded actions."),
 }
 
@@ -100,6 +112,7 @@ ACTIONS = {
     "approve_signup": access.label("অ্যাকাউন্ট অনুমোদন", "Approved an account"),
     "create_user": access.label("ব্যবহারকারী যোগ", "Added a user"),
     "toggle_user": access.label("অ্যাকাউন্টের অবস্থা পরিবর্তন", "Changed account status"),
+    "delete_user": access.label("অ্যাকাউন্ট মুছে ফেলা", "Deleted an account"),
     "change_admin_access": access.label("Admin ভূমিকা পরিবর্তন", "Changed Admin role"),
     "update_user_permissions": access.label("অ্যাকাউন্টের অনুমতি বদল", "Updated account permissions"),
     "company_settings": access.label("প্রতিষ্ঠানের তথ্য পরিবর্তন", "Updated company details"),
@@ -164,6 +177,8 @@ class PermissionForm(forms.Form):
 
 
 def member_status(member):
+    if access.account_deleted(member):
+        return "deleted"
     if access.account_role(member) == Profile.PENDING:
         return "pending"
     return "active" if member.is_active else "inactive"
@@ -180,15 +195,18 @@ def member_summary(member):
 
 
 def people_context(request):
-    users = User.objects.select_related("profile")
-    counts = users.aggregate(
+    current = User.objects.filter(profile__deleted_at__isnull=True)
+    counts = current.aggregate(
         total=Count("pk"), active=Count("pk", filter=Q(is_active=True)),
         pending=Count("pk", filter=Q(profile__role=Profile.PENDING)),
         inactive=Count("pk", filter=Q(is_active=False) & ~Q(profile__role=Profile.PENDING)),
     )
     status = request.GET.get("status", "")
     q = request.GET.get("q", "").strip()[:100]
-    if status == "pending":
+    users = current
+    if status == "deleted":
+        users = User.objects.filter(profile__deleted_at__isnull=False)
+    elif status == "pending":
         users = users.filter(profile__role=Profile.PENDING)
     elif status == "active":
         users = users.filter(is_active=True)
@@ -197,7 +215,7 @@ def people_context(request):
     if q:
         users = users.filter(Q(username__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q))
     cutoff = timezone.now() - timedelta(days=30)
-    users = users.annotate(
+    users = users.select_related("profile").annotate(
         recent_actions=Count("audit", filter=Q(audit__created_at__gte=cutoff)),
         last_action=Max("audit__created_at"),
         needs_approval=Case(When(profile__role=Profile.PENDING, then=Value(0)), default=Value(1), output_field=IntegerField()),
@@ -209,7 +227,7 @@ def people_context(request):
     ]
     return {
         "counts": counts, "members": members, "page": page, "status": status, "q": q,
-        "status_options": [(value, UI[key]) for value, key in [("", "all"), ("active", "active"), ("pending", "pending"), ("inactive", "inactive")]],
+        "status_options": [("", UI["all"])] + [(value, UI[value]) for value in ("active", "pending", "inactive", "deleted")],
     }
 
 

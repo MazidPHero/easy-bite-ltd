@@ -1,0 +1,28 @@
+{% extends "user_permissions.html" %}
+
+{% block heading_actions %}{% endblock %}
+
+{% block content %}
+<div class="team-settings">
+  <section class="panel team-panel">
+    <div class="team-panel-head">
+      <div class="team-identity">
+        <span class="team-avatar team-avatar-large" aria-hidden="true">{{ member.user.username|first|upper }}</span>
+        <div><h2>{{ member.user.get_full_name|default:member.user.username }}</h2><small>@{{ member.user.username }}</small></div>
+      </div>
+      <span class="team-status team-status-{{ member.status }}">{{ member.status_name }}</span>
+    </div>
+    <form method="post" class="team-body team-delete-form">
+      {% csrf_token %}
+      <p>{{ ui.delete_help }}</p>
+      <label for="confirm-username">{{ ui.confirm_username }} <strong>{{ member.user.username }}</strong></label>
+      <input type="text" id="confirm-username" name="username" maxlength="150" required autocomplete="off" autocapitalize="none" spellcheck="false"{% if confirmation_error %} aria-invalid="true" aria-describedby="username-error"{% endif %}>
+      {% if confirmation_error %}<p class="team-delete-error" role="alert" id="username-error">{{ ui.wrong_username }}</p>{% endif %}
+      <div class="team-account-actions">
+        <a class="button outline" href="{% url 'user_permissions' member.user.pk %}">{{ ui.cancel }}</a>
+        <button type="submit" class="button team-delete-confirm">{{ ui.delete }}</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

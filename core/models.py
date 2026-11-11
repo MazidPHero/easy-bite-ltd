@@ -39,6 +39,7 @@ class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     role = models.CharField(max_length=10, choices=[*ROLES, (PENDING, _('অনুমোদন বাকি'))], default='viewer')
     permissions = models.JSONField(default=dict, db_default={}, blank=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
 
 class Audit(models.Model):
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)

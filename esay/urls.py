@@ -24,6 +24,7 @@ urlpatterns=[
     path('reports/',v.reports,name='reports'),path('reports/<int:pk>/download/',v.report_download,name='report_download'),path('reports/<int:pk>/regenerate/',v.report_regenerate,name='report_regenerate'),path('backups/new/',v.backup_new,name='backup_new'),path('backups/<int:pk>/download/',v.backup_download,name='backup_download'),path('backups/<int:pk>/restore/',v.restore_backup,name='restore_backup'),path('restore-status/',v.restore_status,name='restore_status'),
     path('settings/',v.settings_view,name='settings'),path('settings/users/new/',v.user_new,name='user_new'),path('settings/users/<int:pk>/toggle/',v.user_toggle,name='user_toggle'),
     path('settings/users/<int:pk>/', v.user_permissions, name='user_permissions'),
+    path('settings/users/<int:pk>/delete/', v.user_delete, name='user_delete'),
     path('settings/users/<int:pk>/approve/', v.user_approve, name='user_approve'),
     path('settings/users/<int:pk>/access/', v.user_access_level, name='user_access_level'),path('settings/period/',v.period_lock,name='period_lock'),path('media/<path:path>',v.media,name='media'),
     path('accounts/opening/',v.opening_balance_new,name='opening_balance_new'),path('accounts/opening/<int:pk>/settle/',v.opening_balance_settle,name='opening_balance_settle'),

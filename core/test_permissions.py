@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -72,3 +73,70 @@ class AccountPermissionsTests(TestCase):
         self.assertEqual(self.member.profile.permissions, {"accounts": 0, "orders": 1})
         self.assertEqual(self.manager_client.get("/settings/?tab=activity").status_code, 200)
         self.assertEqual(self.member_client.get("/settings/?tab=activity").status_code, 403)
+
+    def test_account_status_actions_are_explicit_and_respect_delegation(self):
+        detail_url = reverse("user_permissions", args=[self.member.pk])
+        toggle_url = reverse("user_toggle", args=[self.member.pk])
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        self.assertContains(self.client.get(detail_url), 'name="state" value="active" disabled')
+        self.assertEqual(self.client.get(toggle_url).status_code, 405)
+        self.assertEqual(self.manager_client.post(toggle_url, {"state": "inactive"}).status_code, 403)
+        self.manager.profile.permissions = {"manage_users": True}
+        self.manager.profile.save(update_fields=["permissions"])
+        for _ in range(2):
+            self.assertRedirects(self.manager_client.post(toggle_url, {"state": "inactive"}), detail_url)
+        self.member.refresh_from_db()
+        self.assertFalse(self.member.is_active)
+        self.assertEqual(Audit.objects.filter(action="toggle_user", object_id=str(self.member.pk)).count(), 1)
+        self.assertEqual(self.member_client.get(reverse("orders")).status_code, 302)
+        self.assertContains(self.client.get(detail_url), 'name="state" value="inactive" disabled')
+        self.assertRedirects(self.client.post(toggle_url, {"state": "active"}), detail_url)
+        self.member.refresh_from_db()
+        self.assertTrue(self.member.is_active)
+
+    def test_owner_can_confirm_deletion_and_keep_account_history(self):
+        detail_url = reverse("user_permissions", args=[self.member.pk])
+        delete_url = reverse("user_delete", args=[self.member.pk])
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        self.manager.profile.permissions = {"manage_users": True}
+        self.manager.profile.save(update_fields=["permissions"])
+        self.member.set_password("test-password")
+        self.member.save(update_fields=["password"])
+        self.member_client.force_login(self.member)
+        historical = Audit.objects.create(actor=self.member, action="add_product", object_type="Product", object_id="1")
+
+        self.assertContains(self.client.get(detail_url), f'href="{delete_url}"')
+        self.assertNotContains(self.manager_client.get(detail_url), f'href="{delete_url}"')
+        self.assertEqual(self.manager_client.post(delete_url, {"username": self.member.username}).status_code, 403)
+        self.assertEqual(self.client.get(reverse("user_delete", args=[self.owner.pk])).status_code, 403)
+        self.assertContains(self.client.get(delete_url), 'name="username"')
+        self.assertContains(self.client.post(delete_url, {"username": "wrong"}), "The username did not match.")
+        self.member.refresh_from_db()
+        self.assertTrue(self.member.is_active)
+
+        self.assertRedirects(self.client.post(delete_url, {"username": self.member.username}), reverse("settings"))
+        self.member.refresh_from_db()
+        self.assertFalse(self.member.is_active)
+        self.assertFalse(self.member.has_usable_password())
+        self.assertIsNotNone(self.member.profile.deleted_at)
+        self.assertFalse(Client().login(username=self.member.username, password="test-password"))
+        self.assertEqual(self.member_client.get(reverse("orders")).status_code, 302)
+        self.assertEqual(Audit.objects.get(pk=historical.pk).actor_id, self.member.pk)
+        self.assertTrue(Audit.objects.filter(action="delete_user", object_id=str(self.member.pk), actor=self.owner).exists())
+        self.assertNotContains(self.client.get(reverse("settings")), f'href="{detail_url}"')
+        self.assertContains(self.client.get(reverse("settings") + "?status=deleted"), f'href="{detail_url}"')
+        self.assertContains(self.client.get(detail_url), "Deleted")
+        self.assertNotContains(self.client.get(detail_url), f'href="{delete_url}"')
+        self.assertEqual(self.client.post(reverse("user_toggle", args=[self.member.pk]), {"state": "active"}).status_code, 403)
+        self.assertEqual(self.client.post(detail_url, self.permission_form(role="admin_full")).status_code, 403)
+        self.client.post(reverse("user_access_level", args=[self.member.pk]), {"level": "full"})
+        self.member.profile.refresh_from_db()
+        self.assertEqual(self.member.profile.role, Profile.ADMIN)
+
+    def test_deleted_signup_cannot_be_approved(self):
+        pending = User.objects.create_user("pending", is_active=False)
+        Profile.objects.create(user=pending, role=Profile.PENDING)
+        self.assertRedirects(
+            self.client.post(reverse("user_delete", args=[pending.pk]), {"username": pending.username}), reverse("settings"),
+        )
+        self.assertEqual(self.client.post(reverse("user_approve", args=[pending.pk])).status_code, 403)

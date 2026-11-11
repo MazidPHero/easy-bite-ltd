@@ -46,6 +46,11 @@ def account_role(user):
     return role if role in {Profile.FULL_ADMIN, Profile.ADMIN, Profile.PENDING, "viewer"} else "viewer"
 
 
+def account_deleted(user):
+    profile = getattr(user, "profile", None)
+    return profile is not None and profile.deleted_at is not None
+
+
 def maximum(role, area):
     if role not in {"owner", Profile.FULL_ADMIN, Profile.ADMIN, "viewer"}:
         return 0
@@ -68,7 +73,7 @@ def permission_levels(role, overrides):
 
 
 def user_levels(user, *, include_inactive=False):
-    if not user.is_authenticated or (not user.is_active and not include_inactive):
+    if not user.is_authenticated or (not user.is_active and not include_inactive) or account_deleted(user):
         return dict.fromkeys(AREAS, 0)
     role = account_role(user)
     if role == "owner":
@@ -98,7 +103,7 @@ def within_access(actor, levels):
 
 
 def can_manage_target(actor, target):
-    if not can_manage_users(actor) or actor.pk == target.pk or target.is_superuser:
+    if not can_manage_users(actor) or actor.pk == target.pk or target.is_superuser or account_deleted(target):
         return False
     if account_role(actor) == "owner":
         return True

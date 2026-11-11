@@ -97,6 +97,7 @@
 }
 .team-status-active, .team-level-2 { background: #e3f3e9; color: #1d6242; }
 .team-status-pending { background: #fff2d9; color: #7e5216; }
+.team-status-deleted { background: #f7e9e6; color: #89342b; }
 .team-level-1 { background: #e8f0f7; color: #2b5679; }
 .team-count { font-variant-numeric: tabular-nums; }
 .team-body { padding: 16px 20px; }
@@ -108,8 +109,18 @@
 .team-facts dd, .team-account-facts dd { margin: 0; color: var(--team-text); font-weight: 650; }
 .team-network-link { display: inline-block; color: var(--green); overflow-wrap: anywhere; margin-bottom: 12px; }
 .team-inline-link { color: var(--green); font-weight: 650; }
-.team-account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.team-account-actions, .team-account-actions > form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.team-account-actions > form { margin: 0; }
+.team-account-actions .button:disabled { opacity: .55; cursor: default; }
 .team-disable { color: #8b3028; border-color: #e5c8c3; }
+.team-delete { color: #92291f; border-color: #e4bcb6; background: #fcf1ef; }
+.team-delete:hover { background: #f8e3e0; }
+.team-delete-confirm { background: #92291f; color: #fff; }
+.team-delete-confirm:hover { background: #742218; }
+.team-delete-form { display: grid; justify-items: start; gap: 12px; }
+.team-delete-form p { margin: 0; }
+.team-delete-form input { max-width: 380px; }
+.team-delete-error { color: #92291f; }
 .team-account-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

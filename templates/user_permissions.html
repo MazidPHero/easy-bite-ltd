@@ -2,7 +2,7 @@
 {% load i18n static %}
 
 {% block head_extra %}
-<link rel="stylesheet" href="{% static 'settings.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'settings.css' %}?v=2">
 {% endblock %}
 
 {% block heading_actions %}
@@ -27,12 +27,12 @@
           {% else %}
           <form method="post" action="{% url 'user_toggle' member.user.pk %}">
             {% csrf_token %}
-            <button class="button outline{% if member.user.is_active %} team-disable{% endif %}" type="submit">
-              {% if member.user.is_active %}{{ ui.pause }}{% else %}{{ ui.resume }}{% endif %}
-            </button>
+            <button class="button {% if member.user.is_active %}outline{% else %}primary{% endif %}" type="submit" name="state" value="active"{% if member.user.is_active %} disabled{% endif %}>{{ ui.resume }}</button>
+            <button class="button outline team-disable" type="submit" name="state" value="inactive"{% if not member.user.is_active %} disabled{% endif %}>{{ ui.pause }}</button>
           </form>
           {% endif %}
         {% endif %}
+        {% if can_delete %}<a class="button outline team-delete" href="{% url 'user_delete' member.user.pk %}">{{ ui.delete }}</a>{% endif %}
       </div>
     </div>
     <dl class="team-account-facts">

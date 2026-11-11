@@ -23,7 +23,7 @@ from django.http import JsonResponse,FileResponse,HttpResponse,HttpResponseForbi
 from django.shortcuts import get_object_or_404,redirect,render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 from .models import *
 from . import services as svc
 from . import forms, permissions, team
@@ -640,7 +640,7 @@ def user_access_level(request, pk):
     levels = {'standard': Profile.ADMIN, 'full': Profile.FULL_ADMIN}
     requested_role = levels.get(request.POST.get('level'))
     user = get_object_or_404(User.objects.select_for_update(), pk=pk)
-    profile = Profile.objects.filter(user=user, role__in=levels.values()).first()
+    profile = Profile.objects.filter(user=user, role__in=levels.values(), deleted_at__isnull=True).first()
     if requested_role is None or user.is_superuser or profile is None:
         messages.error(request, _('শুধু অনুমোদিত Admin-এর অনুমতি বদলানো যাবে।'))
     elif profile.role != requested_role:
@@ -658,16 +658,54 @@ def user_access_level(request, pk):
 @require_POST
 @transaction.atomic
 def user_toggle(request, pk):
+    state = request.POST.get("state")
+    if state not in {None, "active", "inactive"}:
+        return HttpResponse(status=400)
     user = get_object_or_404(User.objects.select_for_update(), pk=pk)
     if not permissions.can_manage_target(request.user, user):
         return forbidden(request)
-    elif svc.role(user) == Profile.PENDING:
+    if permissions.account_role(user) == Profile.PENDING:
         messages.error(request, _('এই অ্যাকাউন্টটি আগে Admin হিসেবে অনুমোদন করুন।'))
     else:
-        user.is_active = not user.is_active
-        user.save(update_fields=['is_active'])
-        svc.audit(request.user, 'toggle_user', user, {'active': user.is_active})
+        # Older pages submit without a state. New forms request an explicit transition.
+        active = not user.is_active if state is None else state == "active"
+        if user.is_active != active:
+            user.is_active = active
+            user.save(update_fields=["is_active"])
+            svc.audit(request.user, "toggle_user", user, {"active": active})
+            messages.success(request, team.UI["activated" if active else "disabled"])
+    if state is not None:
+        return redirect("user_permissions", pk=pk)
     return redirect('settings')
+
+
+@access(owner=True)
+@require_http_methods(["GET", "HEAD", "POST"])
+@transaction.atomic
+def user_delete(request, pk):
+    users = User.objects.select_for_update() if request.method == "POST" else User.objects.all()
+    member = get_object_or_404(users, pk=pk)
+    if not permissions.can_manage_target(request.user, member):
+        return forbidden(request)
+
+    confirmation_error = False
+    if request.method == "POST":
+        if request.POST.get("username") == member.username:
+            profile, _ = Profile.objects.get_or_create(user=member)
+            profile.deleted_at = timezone.now()
+            profile.save(update_fields=["deleted_at"])
+            member.is_active = False
+            member.set_unusable_password()
+            member.save(update_fields=["is_active", "password"])
+            svc.audit(request.user, "delete_user", member, {"username": member.username})
+            messages.success(request, team.UI["deleted_message"])
+            return redirect("settings")
+        confirmation_error = True
+    return render(request, "user_delete.html", {
+        "title": team.UI["delete"], "active": "settings", "ui": team.UI,
+        "member": team.member_summary(member), "confirmation_error": confirmation_error,
+    })
+
 
 @access(full=True, area="settings")
 @transaction.atomic
@@ -696,6 +734,7 @@ def user_permissions(request, pk):
     return render(request, "user_permissions.html", {
         "title": team.UI["access_title"], "subtitle": member.get_full_name() or member.username,
         "active": "settings", "ui": team.UI, "form": form, "manageable": manageable,
+        "can_delete": manageable and request.user.is_superuser,
         **team.detail_context(member, form),
     })
 
